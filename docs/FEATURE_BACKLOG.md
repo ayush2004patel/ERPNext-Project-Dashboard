@@ -7,8 +7,8 @@ This backlog is intentionally more detailed than the roadmap. Update status and 
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
 | FND-01 | Reliable ERPNext connection configuration | Critical | In progress |
-| FND-02 | Secure authentication model | Critical | Planned |
-| FND-03 | Global error boundary and diagnostics | High | In progress |
+| FND-02 | Secure authentication model | Critical | In progress |
+| FND-03 | Global error boundary and diagnostics | High | Done |
 | FND-04 | Lint, build, and automated test baseline | High | In progress |
 | FND-05 | Toast/notification feedback system | High | Planned |
 

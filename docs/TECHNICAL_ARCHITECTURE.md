@@ -50,8 +50,8 @@ Feature-specific components should remain inside their feature. Only genuinely r
 ### Production
 
 - Do not expose API keys through `VITE_*` variables.
-- Prefer same-origin ERPNext session authentication when the dashboard is hosted with ERPNext.
-- Otherwise use a small server-side gateway that stores credentials securely and forwards authorized requests.
+- Use same-origin ERPNext session authentication when the dashboard is hosted with ERPNext.
+- If same-origin hosting is not available, use a small server-side gateway that stores credentials securely and forwards authorized requests.
 - Enforce ERPNext permissions; the UI must not be treated as an authorization boundary.
 
 ### API adapters
@@ -96,19 +96,15 @@ The project workspace can use nested tabs such as overview, board, tasks, timeli
 ## Immediate technical debt
 
 1. Fix Analytics runtime errors and all lint failures.
-2. Replace `__dirname` in the ESM Vite configuration.
-3. Align Axios with the Vite proxy and decide the production authentication model.
-4. Add assignment fields/adapters instead of reading missing fields directly.
-5. Add an error boundary and user-visible API diagnostics.
-6. Remove unused starter and placeholder code.
-7. Add formatting, testing, and environment-example files.
-8. Introduce route-level code splitting.
+2. Add richer current-user/session handling and an expired-session recovery path.
+3. Add assignment adapters for multi-user display and updates.
+4. Remove remaining placeholder-only page exports.
+5. Add formatting and testing infrastructure.
+6. Introduce route-level code splitting.
 
 ## Decisions still required
 
 - Where the production frontend will be hosted.
-- Whether authentication uses ERPNext sessions or a separate gateway.
 - Which ERPNext version and custom fields must be supported.
 - Whether Kanban ordering needs to persist in an ERPNext custom field.
 - Which roles may create, delete, assign, and report on work.
-

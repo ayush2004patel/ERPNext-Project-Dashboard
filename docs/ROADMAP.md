@@ -9,10 +9,10 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Fix page-breaking Analytics errors.
 - [x] Resolve ESLint errors and warnings.
 - [x] Standardize API base URL and local proxy behavior.
-- [ ] Choose and document the authentication approach.
+- [x] Choose and document the authentication approach.
 - [x] Add missing task assignment fields and basic parsing.
-- [x] Add an application error boundary; connection diagnostics remain planned.
-- [ ] Remove unused starter and placeholder code. Dead imports are removed.
+- [x] Add an application error boundary and connection diagnostics.
+- [x] Remove unused Vite starter code and dead imports. Shared 404 code remains.
 - [x] Add `.env.example` without secrets.
 - [ ] Add basic unit-test infrastructure.
 
