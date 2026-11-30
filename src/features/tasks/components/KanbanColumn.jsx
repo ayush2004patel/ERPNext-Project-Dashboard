@@ -92,7 +92,7 @@ export default function KanbanColumn({
       <div
         ref={setNodeRef}
         className={cn(
-          "flex flex-1 flex-col gap-2.5 overflow-y-auto rounded-xl p-2.5",
+          "flex flex-1 flex-col gap-2.5 overflow-y-auto rounded-2xl p-2.5",
           "min-h-[120px] transition-all duration-200",
           style.bg,
           isOver

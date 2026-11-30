@@ -110,6 +110,7 @@ Acceptance criteria:
 | UX-04 | Mobile workflow improvements | High | Planned |
 | UX-05 | Accessibility and keyboard support | High | Planned |
 | UX-06 | Dark mode | Low | Planned |
+| UX-07 | Product-wide design system and visual refresh | High | In progress |
 
 ## Recommended first development slice
 

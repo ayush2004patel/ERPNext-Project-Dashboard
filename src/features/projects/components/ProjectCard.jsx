@@ -112,10 +112,7 @@ export default function ProjectCard({ project, index = 0, onEdit, onDelete }) {
       transition={{ duration: 0.28, delay: index * 0.05, ease: "easeOut" }}
       onClick={() => navigate(`/projects/${project.name}`)}
       className={cn(
-        "group relative flex cursor-pointer flex-col gap-4 rounded-xl",
-        "border border-slate-200 bg-white p-5 shadow-sm",
-        "transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200",
-        "hover:shadow-md hover:shadow-indigo-100/40"
+        "surface-card-hover group relative flex cursor-pointer flex-col gap-4 p-5"
       )}
     >
       {/* ── Header row ── */}

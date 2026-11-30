@@ -64,11 +64,11 @@ export default function TaskCard({
         whileHover={!isSortableDragging ? { y: -2, boxShadow: "0 6px 20px -4px rgba(99,102,241,0.15)" } : {}}
         transition={{ duration: 0.15 }}
         className={cn(
-          "group relative flex flex-col gap-3 rounded-xl border bg-white p-3.5",
+          "group relative flex flex-col gap-3 rounded-xl border bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
           "cursor-grab active:cursor-grabbing",
           isDragging
             ? "border-indigo-300 shadow-xl shadow-indigo-100/60 ring-2 ring-indigo-400/30"
-            : "border-slate-200 shadow-sm hover:border-indigo-200",
+            : "border-slate-200/80 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40",
           isSortableDragging && "opacity-40"
         )}
       >

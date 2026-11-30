@@ -22,6 +22,14 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 **Goal:** support the everyday project-management workflow.
 
+### UI foundation completed
+
+- [x] Establish a reusable visual system for typography, color, spacing, cards, and focus states.
+- [x] Redesign the application shell, responsive navigation, and top bar.
+- [x] Redesign the dashboard as a project command center.
+- [x] Apply shared surface styling to projects, Kanban, analytics, and settings.
+- [ ] Continue page-specific redesigns as each Phase 1 workflow is implemented.
+
 - [ ] Add project detail/overview workspace.
 - [x] Add task create and edit drawer/modal.
 - [x] Add task delete with confirmation.

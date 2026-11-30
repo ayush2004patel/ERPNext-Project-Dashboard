@@ -56,7 +56,7 @@ export default function AppShell() {
   const closeMobile   = useCallback(() => setMobileOpen(false), []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 font-sans antialiased">
+    <div className="flex h-screen overflow-hidden bg-[#f7f8fc] font-sans antialiased">
 
       {/* ── Desktop Sidebar ── */}
       <div className="hidden lg:flex lg:flex-shrink-0">
@@ -93,11 +93,11 @@ export default function AppShell() {
           id="main-content"
           className={cn(
             "flex-1 overflow-y-auto overflow-x-hidden",
-            "bg-slate-50"
+            "bg-transparent"
           )}
         >
           {/* Inner container with consistent padding */}
-          <div className="mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             <PageTransition>
               <Outlet />
             </PageTransition>

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +6,13 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 224 15% 10%;
+    --background: 220 33% 98%;
+    --foreground: 224 35% 12%;
     --card: 0 0% 100%;
     --card-foreground: 224 15% 10%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --primary: 235 85% 58%;
+    --border: 220 24% 91%;
+    --input: 220 24% 91%;
+    --primary: 239 84% 67%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 14% 96%;
     --secondary-foreground: 224 15% 10%;
@@ -23,7 +23,7 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --ring: 235 85% 58%;
-    --radius: 0.625rem;
+    --radius: 0.875rem;
   }
 
   .dark {
@@ -53,8 +53,44 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    min-width: 320px;
+    background-image:
+      radial-gradient(circle at 85% -10%, rgba(99, 102, 241, 0.08), transparent 28rem),
+      linear-gradient(180deg, #f8faff 0%, #f6f8fc 100%);
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
   }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_10px_28px_rgba(15,23,42,0.04)];
+  }
+
+  .surface-card-hover {
+    @apply surface-card transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200/80 hover:shadow-[0_18px_40px_rgba(79,70,229,0.08)];
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400;
+  }
+
+  .page-title {
+    @apply font-display text-2xl font-bold tracking-[-0.035em] text-slate-950 sm:text-[28px];
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.18);
+  color: #1e1b4b;
 }

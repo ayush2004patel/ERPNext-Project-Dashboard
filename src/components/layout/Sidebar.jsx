@@ -1,106 +1,61 @@
 import { NavLink } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  LayoutDashboard,
-  FolderKanban,
   BarChart3,
   ChevronLeft,
   ChevronRight,
-  Zap,
+  FolderKanban,
+  LayoutDashboard,
   Settings,
-  HelpCircle,
+  Sparkles,
+  Workflow,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// ─── Nav items ────────────────────────────────────────────────────────────────
 const NAV_ITEMS = [
-  {
-    label: "Dashboard",
-    to: "/",
-    icon: LayoutDashboard,
-    end: true,
-  },
-  {
-    label: "Projects",
-    to: "/projects",
-    icon: FolderKanban,
-  },
-  {
-    label: "Analytics",
-    to: "/analytics",
-    icon: BarChart3,
-  },
+  { label: "Overview", to: "/", icon: LayoutDashboard, end: true },
+  { label: "Projects", to: "/projects", icon: FolderKanban },
+  { label: "Analytics", to: "/analytics", icon: BarChart3 },
 ];
 
-const BOTTOM_ITEMS = [
-  { label: "Settings",    to: "/settings", icon: Settings },
-  { label: "Help",        to: "/help",     icon: HelpCircle },
-];
-
-// ─── NavItem ──────────────────────────────────────────────────────────────────
 function NavItem({ item, collapsed }) {
-  const Icon = item.icon;
-
+  const NavIcon = item.icon;
   return (
     <NavLink
       to={item.to}
       end={item.end}
       className={({ isActive }) =>
         cn(
-          "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
-          "transition-all duration-150 ease-out",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500",
+          "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold",
+          "transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
           isActive
-            ? "bg-indigo-500/15 text-indigo-400"
-            : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+            ? "bg-white text-slate-950 shadow-[0_8px_24px_rgba(2,6,23,0.22)]"
+            : "text-slate-400 hover:bg-white/[0.07] hover:text-white"
         )
       }
     >
       {({ isActive }) => (
         <>
-          {/* Active pill indicator */}
-          {isActive && (
-            <motion.span
-              layoutId="sidebar-active-pill"
-              className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-indigo-400"
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            />
-          )}
-
-          <Icon
+          <NavIcon
             size={18}
-            className={cn(
-              "shrink-0 transition-colors duration-150",
-              isActive ? "text-indigo-400" : "text-slate-500 group-hover:text-slate-300"
-            )}
+            strokeWidth={isActive ? 2.25 : 1.8}
+            className={cn("shrink-0", isActive ? "text-indigo-600" : "text-slate-500 group-hover:text-slate-200")}
           />
-
           <AnimatePresence initial={false}>
             {!collapsed && (
               <motion.span
-                key="label"
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: "auto" }}
-                exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-                className="overflow-hidden whitespace-nowrap"
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -4 }}
+                className="whitespace-nowrap"
               >
                 {item.label}
               </motion.span>
             )}
           </AnimatePresence>
-
-          {/* Tooltip when collapsed */}
+          {isActive && !collapsed && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-500" />}
           {collapsed && (
-            <span
-              className={cn(
-                "pointer-events-none absolute left-full z-50 ml-3 rounded-md",
-                "bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200",
-                "opacity-0 shadow-lg ring-1 ring-white/10",
-                "transition-opacity duration-150 group-hover:opacity-100",
-                "whitespace-nowrap"
-              )}
-            >
+            <span className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
               {item.label}
             </span>
           )}
@@ -110,82 +65,65 @@ function NavItem({ item, collapsed }) {
   );
 }
 
-// ─── Sidebar ──────────────────────────────────────────────────────────────────
 export default function Sidebar({ collapsed, onToggle }) {
   return (
     <motion.aside
-      animate={{ width: collapsed ? 64 : 240 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={cn(
-        "relative z-30 flex h-full flex-col overflow-hidden",
-        "border-r border-white/5 bg-[#0F172A]"
-      )}
-      style={{ minWidth: collapsed ? 64 : 240 }}
+      animate={{ width: collapsed ? 76 : 256 }}
+      transition={{ type: "spring", stiffness: 320, damping: 32 }}
+      style={{ minWidth: collapsed ? 76 : 256 }}
+      className="relative z-30 flex h-full flex-col overflow-hidden bg-[#111827] text-white"
     >
-      {/* ── Logo / Brand ── */}
-      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/5 px-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 ring-1 ring-indigo-500/30">
-          <Zap size={16} className="text-indigo-400" />
-        </div>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(99,102,241,0.22),transparent_22rem)]" />
 
-        <AnimatePresence initial={false}>
-          {!collapsed && (
-            <motion.div
-              key="brand-text"
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -8 }}
-              transition={{ duration: 0.18 }}
-              className="overflow-hidden"
-            >
-              <p className="whitespace-nowrap font-display text-sm font-semibold leading-tight text-white">
-                ERP Smart
-              </p>
-              <p className="whitespace-nowrap text-[10px] font-medium uppercase tracking-widest text-slate-500">
-                Project Hub
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="relative flex h-20 shrink-0 items-center gap-3 px-5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-950/40 ring-1 ring-white/15">
+          <Workflow size={19} />
+        </div>
+        {!collapsed && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="overflow-hidden">
+            <p className="whitespace-nowrap font-display text-[15px] font-bold tracking-tight">FlowERP</p>
+            <p className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Project OS</p>
+          </motion.div>
+        )}
       </div>
 
-      {/* ── Primary Nav ── */}
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden px-3 py-4">
-        <p className={cn(
-          "mb-2 px-1 text-[10px] font-semibold uppercase tracking-widest text-slate-600",
-          "transition-opacity duration-200",
-          collapsed ? "opacity-0" : "opacity-100"
-        )}>
-          Navigation
-        </p>
+      {!collapsed && (
+        <div className="relative mx-3 mb-5 rounded-xl border border-white/[0.08] bg-white/[0.05] p-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300">
+              <Sparkles size={14} />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-slate-200">ERPNext workspace</p>
+              <p className="text-[10px] text-slate-500">Live project data</p>
+            </div>
+            <span className="ml-auto h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.1)]" />
+          </div>
+        </div>
+      )}
 
-        {NAV_ITEMS.map((item) => (
-          <NavItem key={item.to} item={item} collapsed={collapsed} />
-        ))}
+      <nav className="relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-3">
+        {!collapsed && <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>}
+        {NAV_ITEMS.map((item) => <NavItem key={item.to} item={item} collapsed={collapsed} />)}
       </nav>
 
-      {/* ── Bottom Nav ── */}
-      <div className="shrink-0 border-t border-white/5 px-3 py-3">
-        <div className="flex flex-col gap-1">
-          {BOTTOM_ITEMS.map((item) => (
-            <NavItem key={item.to} item={item} collapsed={collapsed} />
-          ))}
-        </div>
+      <div className="relative p-3">
+        <NavItem item={{ label: "Settings", to: "/settings", icon: Settings }} collapsed={collapsed} />
+        {!collapsed && (
+          <div className="mt-3 border-t border-white/[0.07] px-3 pt-4">
+            <p className="text-[10px] text-slate-600">Connected to ERPNext</p>
+            <p className="mt-0.5 text-[10px] font-medium text-slate-500">Secure session mode</p>
+          </div>
+        )}
       </div>
 
-      {/* ── Collapse Toggle ── */}
       <button
+        type="button"
         onClick={onToggle}
-        className={cn(
-          "absolute -right-3 top-[72px] z-40",
-          "flex h-6 w-6 items-center justify-center rounded-full",
-          "border border-slate-700 bg-[#0F172A] text-slate-400",
-          "shadow-md transition-colors duration-150 hover:border-indigo-500 hover:text-indigo-400",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        )}
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className="absolute -right-3 top-24 z-40 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg hover:text-indigo-600"
       >
-        {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+        {collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
       </button>
     </motion.aside>
   );

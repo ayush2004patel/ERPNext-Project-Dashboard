@@ -39,7 +39,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="surface-card overflow-hidden">
         <div className="flex flex-col gap-4 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div

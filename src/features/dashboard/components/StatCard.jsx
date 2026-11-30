@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 function StatCardSkeleton() {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="surface-card rounded-2xl p-5">
       <div className="flex items-start justify-between">
         <div className="space-y-3">
           <div className="h-3.5 w-24 animate-pulse rounded-full bg-slate-200" />
@@ -57,9 +57,7 @@ export default function StatCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.07, ease: "easeOut" }}
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-slate-200",
-        "bg-white p-6 shadow-sm",
-        "transition-shadow duration-200 hover:shadow-md hover:shadow-slate-200/60"
+        "surface-card-hover group relative overflow-hidden p-5"
       )}
     >
       {/* Subtle background accent */}
@@ -74,11 +72,11 @@ export default function StatCard({
       <div className="relative flex items-start justify-between gap-4">
         {/* Text block */}
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
             {title}
           </p>
 
-          <p className="mt-2 font-display text-3xl font-bold leading-none text-slate-800">
+          <p className="mt-3 font-display text-[30px] font-bold leading-none tracking-[-0.04em] text-slate-950">
             {value ?? "—"}
           </p>
 
@@ -102,7 +100,7 @@ export default function StatCard({
         {/* Icon */}
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-black/[0.03]",
             "transition-transform duration-200 group-hover:scale-110",
             iconBg
           )}

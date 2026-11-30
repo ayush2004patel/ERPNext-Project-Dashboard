@@ -80,7 +80,7 @@ export default function OverdueTasksList({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.18 }}
-      className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="surface-card flex flex-col p-6"
     >
       {/* Header */}
       <div className="mb-1 flex items-center justify-between">
