@@ -23,8 +23,8 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 **Goal:** support the everyday project-management workflow.
 
 - [ ] Add project detail/overview workspace.
-- [ ] Add task create and edit drawer/modal.
-- [ ] Add task delete with confirmation.
+- [x] Add task create and edit drawer/modal.
+- [x] Add task delete with confirmation.
 - [ ] Add assignee, priority, progress, dates, description, and parent task fields.
 - [ ] Add task search and filters.
 - [ ] Add “My Tasks” page.

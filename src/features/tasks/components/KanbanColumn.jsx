@@ -52,7 +52,14 @@ const FALLBACK_STYLE = {
  * @param {Array}    props.tasks
  * @param {number}   props.index    - for stagger animation
  */
-export default function KanbanColumn({ id, title, tasks, index = 0 }) {
+export default function KanbanColumn({
+  id,
+  title,
+  tasks,
+  index = 0,
+  onEditTask,
+  onDeleteTask,
+}) {
   const style = COLUMN_STYLES[id] ?? FALLBACK_STYLE;
   const taskIds = tasks.map((t) => t.name);
 
@@ -107,7 +114,12 @@ export default function KanbanColumn({ id, title, tasks, index = 0 }) {
             </div>
           ) : (
             tasks.map((task) => (
-              <TaskCard key={task.name} task={task} />
+              <TaskCard
+                key={task.name}
+                task={task}
+                onEdit={onEditTask}
+                onDelete={onDeleteTask}
+              />
             ))
           )}
         </SortableContext>

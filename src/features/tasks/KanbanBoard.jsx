@@ -42,7 +42,11 @@ const DROP_ANIMATION = {
  * @param {Object}  props
  * @param {Array}   props.tasks     - flat task list from useTasks()
  */
-export default function KanbanBoard({ tasks = [] }) {
+export default function KanbanBoard({
+  tasks = [],
+  onEditTask,
+  onDeleteTask,
+}) {
   const [localTasks,   setLocalTasks]   = useState(null);   // optimistic override
   const [activeDragId, setActiveDragId] = useState(null);
 
@@ -178,6 +182,8 @@ export default function KanbanBoard({ tasks = [] }) {
             title={col.title}
             tasks={grouped[col.id]}
             index={i}
+            onEditTask={onEditTask}
+            onDeleteTask={onDeleteTask}
           />
         ))}
       </div>

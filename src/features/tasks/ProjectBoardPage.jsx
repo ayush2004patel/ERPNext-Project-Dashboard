@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -6,13 +7,53 @@ import {
   AlertTriangle,
   RefreshCw,
   Plus,
-  Filter,
+  Loader2,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
-import { useTasks }    from "@/hooks/useTasks";
+import { useDeleteTask, useTasks } from "@/hooks/useTasks";
 import KanbanBoard from "./KanbanBoard";
 import { TASK_COLUMNS } from "./taskColumns";
+import TaskFormModal from "./components/TaskFormModal";
+
+function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
+  if (!task) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Close delete confirmation"
+        onClick={onCancel}
+        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+      />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50">
+            <Trash2 size={19} className="text-rose-500" />
+          </div>
+          <h2 className="mt-4 font-display text-lg font-semibold text-slate-800">Delete task?</h2>
+          <p className="mt-1.5 text-sm leading-6 text-slate-500">
+            <strong className="text-slate-700">{task.subject}</strong> will be permanently deleted from ERPNext.
+          </p>
+          {error && (
+            <p className="mt-3 rounded-lg border border-rose-100 bg-rose-50 px-3 py-2 text-xs text-rose-600">
+              {error.message ?? "Task could not be deleted."}
+            </p>
+          )}
+          <div className="mt-6 flex justify-end gap-2">
+            <button type="button" onClick={onCancel} disabled={isPending} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+            <button type="button" onClick={onConfirm} disabled={isPending} className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-600 disabled:opacity-60">
+              {isPending && <Loader2 size={13} className="animate-spin" />}
+              {isPending ? "Deleting…" : "Delete task"}
+            </button>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
 
 // ─── Stat pill ────────────────────────────────────────────────────────────────
 function StatPill({ label, value, color }) {
@@ -62,6 +103,9 @@ function BoardSkeleton() {
 // ─── ProjectBoardPage ─────────────────────────────────────────────────────────
 export default function ProjectBoardPage() {
   const { id: projectId } = useParams();
+  const [formTask, setFormTask] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleteTaskTarget, setDeleteTaskTarget] = useState(null);
 
   const {
     data:      project,
@@ -80,6 +124,34 @@ export default function ProjectBoardPage() {
   );
 
   const tasks = tasksData?.data ?? [];
+  const deleteTask = useDeleteTask();
+
+  function openCreateTask() {
+    setFormTask(null);
+    setFormOpen(true);
+  }
+
+  function openEditTask(task) {
+    setFormTask(task);
+    setFormOpen(true);
+  }
+
+  function closeTaskForm() {
+    setFormOpen(false);
+    setFormTask(null);
+  }
+
+  function openDeleteTask(task) {
+    deleteTask.reset();
+    setDeleteTaskTarget(task);
+  }
+
+  function confirmDeleteTask() {
+    if (!deleteTaskTarget) return;
+    deleteTask.mutate(deleteTaskTarget.name, {
+      onSuccess: () => setDeleteTaskTarget(null),
+    });
+  }
 
   // ── Stats ──────────────────────────────────────────────────────────────────
   const stats = TASK_COLUMNS.map((col) => ({
@@ -161,6 +233,14 @@ export default function ProjectBoardPage() {
             <RefreshCw size={13} className={tasksLoading ? "animate-spin" : ""} />
             Refresh
           </button>
+          <button
+            type="button"
+            onClick={openCreateTask}
+            className="flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-600"
+          >
+            <Plus size={13} />
+            New task
+          </button>
         </div>
       </motion.div>
 
@@ -207,9 +287,29 @@ export default function ProjectBoardPage() {
         {tasksLoading ? (
           <BoardSkeleton />
         ) : (
-          <KanbanBoard tasks={tasks} />
+          <KanbanBoard
+            tasks={tasks}
+            onEditTask={openEditTask}
+            onDeleteTask={openDeleteTask}
+          />
         )}
       </div>
+
+      {formOpen && (
+        <TaskFormModal
+          projectId={projectId}
+          task={formTask}
+          onClose={closeTaskForm}
+        />
+      )}
+
+      <DeleteTaskModal
+        task={deleteTaskTarget}
+        isPending={deleteTask.isPending}
+        error={deleteTask.error}
+        onCancel={() => setDeleteTaskTarget(null)}
+        onConfirm={confirmDeleteTask}
+      />
     </div>
   );
 }

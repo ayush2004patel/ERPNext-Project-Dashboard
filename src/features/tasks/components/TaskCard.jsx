@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Calendar, User, GripVertical, AlertCircle, Flag } from "lucide-react";
+import { Calendar, GripVertical, AlertCircle, Pencil, Trash2 } from "lucide-react";
 import { format, parseISO, isPast, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
 import { getPrimaryAssignee } from "@/lib/assignments";
@@ -30,7 +30,12 @@ function getInitials(name = "") {
  * @param {Object}  props.task
  * @param {boolean} props.isDragging  - true while this card is being dragged (overlay clone)
  */
-export default function TaskCard({ task, isDragging = false }) {
+export default function TaskCard({
+  task,
+  isDragging = false,
+  onEdit,
+  onDelete,
+}) {
   const {
     attributes,
     listeners,
@@ -66,13 +71,17 @@ export default function TaskCard({ task, isDragging = false }) {
             : "border-slate-200 shadow-sm hover:border-indigo-200",
           isSortableDragging && "opacity-40"
         )}
-        {...attributes}
-        {...listeners}
       >
-        {/* ── Drag affordance strip ── */}
-        <div className="absolute left-0 top-0 flex h-full w-1 flex-col items-center justify-center rounded-l-xl opacity-0 transition-opacity group-hover:opacity-100">
+        {/* ── Drag handle ── */}
+        <button
+          type="button"
+          aria-label={`Drag ${task.subject}`}
+          className="absolute left-0 top-0 flex h-full w-5 flex-col items-center justify-center rounded-l-xl text-slate-300 opacity-0 transition-opacity hover:text-indigo-400 group-hover:opacity-100"
+          {...attributes}
+          {...listeners}
+        >
           <GripVertical size={12} className="text-slate-300" />
-        </div>
+        </button>
 
         {/* ── Priority + subject ── */}
         <div className="flex items-start justify-between gap-2 pl-1">
@@ -83,16 +92,38 @@ export default function TaskCard({ task, isDragging = false }) {
             {task.subject}
           </p>
 
-          {task.priority && (
-            <span className={cn(
-              "inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5",
-              "text-[10px] font-semibold ring-1",
-              priority.classes
-            )}>
-              <span className={cn("h-1.5 w-1.5 rounded-full", priority.dot)} />
-              {priority.label}
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-1">
+            {task.priority && (
+              <span className={cn(
+                "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5",
+                "text-[10px] font-semibold ring-1",
+                priority.classes
+              )}>
+                <span className={cn("h-1.5 w-1.5 rounded-full", priority.dot)} />
+                {priority.label}
+              </span>
+            )}
+            {!isDragging && onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(task)}
+                className="rounded p-1 text-slate-300 opacity-0 hover:bg-indigo-50 hover:text-indigo-500 group-hover:opacity-100"
+                aria-label={`Edit ${task.subject}`}
+              >
+                <Pencil size={12} />
+              </button>
+            )}
+            {!isDragging && onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(task)}
+                className="rounded p-1 text-slate-300 opacity-0 hover:bg-rose-50 hover:text-rose-500 group-hover:opacity-100"
+                aria-label={`Delete ${task.subject}`}
+              >
+                <Trash2 size={12} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* ── Task name / ID ── */}

@@ -7,6 +7,7 @@ A React-based project management workspace backed by ERPNext projects and tasks.
 - Portfolio dashboard and charts
 - Project creation, editing, filtering, and deletion
 - Project task Kanban board with drag-and-drop status updates
+- Task creation, editing, validation, and deletion
 - Portfolio analytics and overdue-task reporting
 - ERPNext connection diagnostics
 
