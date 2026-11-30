@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useProjects }      from "@/hooks/useProjects";
 import { useDeleteProject } from "@/hooks/useProjects";
+import { useToast } from "@/hooks/useToast";
 import ProjectCard      from "./components/ProjectCard";
 import ProjectFormModal from "./components/ProjectFormModal";
 
@@ -220,9 +221,8 @@ export default function ProjectsPage() {
     error,
   } = useProjects({ limit: 200 });
 
-  const { mutate: deleteProject, isPending: deleting } = useDeleteProject({
-    onSuccess: () => setDeleteTarget(null),
-  });
+  const { mutate: deleteProject, isPending: deleting } = useDeleteProject();
+  const toast = useToast();
 
   const allProjects = useMemo(() => projectsData?.data ?? [], [projectsData]);
 
@@ -270,6 +270,18 @@ export default function ProjectsPage() {
     setSearch("");
     setStatusFilter("");
   }, []);
+
+  const handleDeleteProject = useCallback(() => {
+    if (!deleteTarget) return;
+    const label = deleteTarget.project_name || deleteTarget.name;
+    deleteProject(deleteTarget.name, {
+      onSuccess: () => {
+        toast.success("Project deleted", `${label} was removed from ERPNext.`);
+        setDeleteTarget(null);
+      },
+      onError: (error) => toast.error("Project could not be deleted", error?.message ?? "Please try again."),
+    });
+  }, [deleteProject, deleteTarget, toast]);
 
   return (
     <div className="flex flex-col gap-7 pb-8">
@@ -435,7 +447,7 @@ export default function ProjectsPage() {
       <DeleteConfirmModal
         project={deleteTarget}
         isPending={deleting}
-        onConfirm={() => deleteProject(deleteTarget.name)}
+        onConfirm={handleDeleteProject}
         onCancel={() => setDeleteTarget(null)}
       />
     </div>

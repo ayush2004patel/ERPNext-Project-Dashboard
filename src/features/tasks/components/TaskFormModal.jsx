@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, FileText, Loader2, ListChecks, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCreateTask, useUpdateTask } from "@/hooks/useTasks";
+import { useToast } from "@/hooks/useToast";
 import { TASK_COLUMNS } from "../taskColumns";
 
 const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
@@ -56,6 +57,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   const [serverError, setServerError] = useState("");
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
+  const toast = useToast();
   const isPending = createTask.isPending || updateTask.isPending;
 
   useEffect(() => {
@@ -93,8 +95,15 @@ export default function TaskFormModal({ projectId, task, onClose }) {
     };
 
     const callbacks = {
-      onSuccess: onClose,
-      onError: (error) => setServerError(error?.message ?? "Task could not be saved."),
+      onSuccess: () => {
+        toast.success(isEdit ? "Task updated" : "Task created", `${payload.subject} was saved to ERPNext.`);
+        onClose();
+      },
+      onError: (error) => {
+        const message = error?.message ?? "Task could not be saved.";
+        setServerError(message);
+        toast.error("Task could not be saved", message);
+      },
     };
 
     if (isEdit) {

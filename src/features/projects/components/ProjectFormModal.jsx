@@ -4,6 +4,7 @@ import { X, Loader2, FolderKanban, Calendar, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCreateProject } from "@/hooks/useProjects";
 import { useUpdateProject } from "@/hooks/useProjects";
+import { useToast } from "@/hooks/useToast";
 
 // ─── Field components ─────────────────────────────────────────────────────────
 function Label({ htmlFor, children, required }) {
@@ -100,15 +101,9 @@ export default function ProjectFormModal({ open, onClose, project }) {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
 
-  const { mutate: createProject, isPending: creating } = useCreateProject({
-    onSuccess: () => { onClose(); },
-    onError:   (err) => setServerError(err.message ?? "Failed to create project."),
-  });
-
-  const { mutate: updateProject, isPending: updating } = useUpdateProject({
-    onSuccess: () => { onClose(); },
-    onError:   (err) => setServerError(err.message ?? "Failed to update project."),
-  });
+  const { mutate: createProject, isPending: creating } = useCreateProject();
+  const { mutate: updateProject, isPending: updating } = useUpdateProject();
+  const toast = useToast();
 
   const isPending = creating || updating;
 
@@ -141,11 +136,20 @@ export default function ProjectFormModal({ open, onClose, project }) {
       ...(form.expected_end_date && { expected_end_date: form.expected_end_date }),
     };
 
-    if (isEdit) {
-      updateProject({ projectId: project.name, payload });
-    } else {
-      createProject(payload);
-    }
+    const callbacks = {
+      onSuccess: () => {
+        toast.success(isEdit ? "Project updated" : "Project created", `${payload.project_name} was saved to ERPNext.`);
+        onClose();
+      },
+      onError: (error) => {
+        const message = error?.message ?? `Failed to ${isEdit ? "update" : "create"} project.`;
+        setServerError(message);
+        toast.error("Project could not be saved", message);
+      },
+    };
+
+    if (isEdit) updateProject({ projectId: project.name, payload }, callbacks);
+    else createProject(payload, callbacks);
   }
 
   return (

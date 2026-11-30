@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
 import { useDeleteTask, useTasks } from "@/hooks/useTasks";
+import { useToast } from "@/hooks/useToast";
 import KanbanBoard from "./KanbanBoard";
 import { TASK_COLUMNS } from "./taskColumns";
 import TaskFormModal from "./components/TaskFormModal";
@@ -144,6 +145,7 @@ export default function ProjectBoardPage() {
 
   const tasks = useMemo(() => tasksData?.data ?? [], [tasksData]);
   const deleteTask = useDeleteTask();
+  const toast = useToast();
   const filteredTasks = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return tasks.filter((task) => {
@@ -178,8 +180,13 @@ export default function ProjectBoardPage() {
 
   function confirmDeleteTask() {
     if (!deleteTaskTarget) return;
+    const label = deleteTaskTarget.subject;
     deleteTask.mutate(deleteTaskTarget.name, {
-      onSuccess: () => setDeleteTaskTarget(null),
+      onSuccess: () => {
+        toast.success("Task deleted", `${label} was removed from ERPNext.`);
+        setDeleteTaskTarget(null);
+      },
+      onError: (error) => toast.error("Task could not be deleted", error?.message ?? "Please try again."),
     });
   }
 

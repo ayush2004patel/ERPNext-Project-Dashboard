@@ -12,6 +12,7 @@ import {
 import { sortableKeyboardCoordinates, arrayMove } from "@dnd-kit/sortable";
 import { AnimatePresence } from "framer-motion";
 import { useUpdateTaskStatus } from "@/hooks/useTasks";
+import { useToast } from "@/hooks/useToast";
 import KanbanColumn from "./components/KanbanColumn";
 import TaskCard     from "./components/TaskCard";
 import { TASK_COLUMNS, TASK_COLUMN_IDS } from "./taskColumns";
@@ -51,6 +52,7 @@ export default function KanbanBoard({
   const [activeDragId, setActiveDragId] = useState(null);
 
   const { mutate: updateStatus } = useUpdateTaskStatus();
+  const toast = useToast();
 
   // Use local (optimistic) tasks when mid-drag; fall back to server tasks
   const displayTasks = localTasks ?? tasks;
@@ -133,13 +135,15 @@ export default function KanbanBoard({
       updateStatus(
         { taskId: active.id, status: targetCol },
         {
-          onError: () => {
+          onError: (error) => {
             // Revert optimistic state on failure
             setLocalTasks(null);
+            toast.error("Task move failed", error?.message ?? "The status change could not be saved.");
           },
           onSuccess: () => {
             // Clear local override — server state is now correct
             setLocalTasks(null);
+            toast.success("Task moved", `Status changed to ${targetCol}.`);
           },
         }
       );
@@ -156,7 +160,7 @@ export default function KanbanBoard({
         return [...otherTasks, ...reordered];
       });
     }
-  }, [findContainer, tasks, updateStatus]);
+  }, [findContainer, tasks, toast, updateStatus]);
 
   // ── onDragCancel ─────────────────────────────────────────────────────────────
   const onDragCancel = useCallback(() => {

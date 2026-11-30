@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useConnectionStatus } from "@/hooks/useSystem";
+import { useToast } from "@/hooks/useToast";
 
 function DetailRow({ icon: DetailIcon, label, value }) {
   return (
@@ -27,8 +28,20 @@ function DetailRow({ icon: DetailIcon, label, value }) {
 export default function SettingsPage() {
   const { data, isPending, isError, error, refetch, isFetching } =
     useConnectionStatus();
+  const toast = useToast();
 
   const healthy = data?.connected && data?.authenticated;
+
+  async function testConnection() {
+    const result = await refetch();
+    if (result.isError) {
+      toast.error("ERPNext connection failed", result.error?.message ?? "Check the server and proxy configuration.");
+    } else if (!result.data?.authenticated) {
+      toast.info("ERPNext reached", "The server responded, but this session is connected as Guest.");
+    } else {
+      toast.success("Connection healthy", `Authenticated as ${result.data.user || "an ERPNext user"}.`);
+    }
+  }
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -78,7 +91,7 @@ export default function SettingsPage() {
 
           <button
             type="button"
-            onClick={() => refetch()}
+            onClick={testConnection}
             disabled={isFetching}
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
           >
