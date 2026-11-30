@@ -1,0 +1,83 @@
+# Delivery Roadmap
+
+This roadmap favors a stable ERPNext integration before expanding the interface. Phase completion means its acceptance criteria pass, not merely that screens exist.
+
+## Phase 0 — Stabilize the foundation
+
+**Goal:** make the existing application reliable enough to extend.
+
+- [ ] Fix page-breaking Analytics errors.
+- [ ] Resolve ESLint errors and warnings.
+- [ ] Standardize API base URL and local proxy behavior.
+- [ ] Choose and document the authentication approach.
+- [ ] Add missing task assignment fields and adapters.
+- [ ] Add application error boundary and useful connection errors.
+- [ ] Remove unused starter code and dead imports.
+- [ ] Add `.env.example` without secrets.
+- [ ] Add basic unit-test infrastructure.
+
+**Exit criteria:** dashboard, projects, project board, and analytics render without runtime errors; lint and build pass.
+
+## Phase 1 — Complete core project and task management
+
+**Goal:** support the everyday project-management workflow.
+
+- [ ] Add project detail/overview workspace.
+- [ ] Add task create and edit drawer/modal.
+- [ ] Add task delete with confirmation.
+- [ ] Add assignee, priority, progress, dates, description, and parent task fields.
+- [ ] Add task search and filters.
+- [ ] Add “My Tasks” page.
+- [ ] Add table/list view alongside Kanban.
+- [ ] Handle Cancelled and custom statuses explicitly.
+- [ ] Add mutation success/error notifications.
+- [ ] Respect permissions in available actions.
+
+**Exit criteria:** a team can create a project, create and assign tasks, update them from multiple views, and see all changes in ERPNext.
+
+## Phase 2 — Planning and collaboration
+
+**Goal:** add context needed to plan and coordinate delivery.
+
+- [ ] Project members and roles.
+- [ ] Milestones.
+- [ ] Calendar view.
+- [ ] Timeline/Gantt view.
+- [ ] Task dependencies and blocker indicators.
+- [ ] ERPNext comments and activity feed.
+- [ ] File attachment upload and download.
+- [ ] Time-entry/timesheet integration.
+- [ ] Notification center.
+
+**Exit criteria:** users can plan dates and dependencies, collaborate on tasks, and record delivery activity without leaving the dashboard for normal workflows.
+
+## Phase 3 — Analytics and management reporting
+
+**Goal:** provide dependable portfolio and team insights.
+
+- [ ] Shared analytics filter bar.
+- [ ] Workload and capacity reporting.
+- [ ] Overdue and completion trends.
+- [ ] Planned versus actual time.
+- [ ] Project health scoring with transparent rules.
+- [ ] Cost and budget reporting where permitted.
+- [ ] Saved report views.
+- [ ] CSV export; PDF export if required.
+
+**Exit criteria:** managers can answer portfolio status, deadline risk, workload, and progress questions from verified ERPNext data.
+
+## Phase 4 — Production hardening
+
+**Goal:** deploy securely and operate confidently.
+
+- [ ] Secure production authentication and deployment configuration.
+- [ ] Route-level code splitting and performance budgets.
+- [ ] Accessibility audit and fixes.
+- [ ] Responsive/mobile workflow audit.
+- [ ] End-to-end tests for critical journeys.
+- [ ] Logging, monitoring, and API diagnostics.
+- [ ] Backup/recovery and deployment documentation.
+- [ ] User and administrator documentation.
+
+**Exit criteria:** application is secure, observable, tested, documented, and ready for real users.
+
