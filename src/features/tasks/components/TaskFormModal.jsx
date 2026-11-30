@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, FileText, Loader2, ListChecks, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -58,6 +58,14 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   const updateTask = useUpdateTask();
   const isPending = createTask.isPending || updateTask.isPending;
 
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape" && !isPending) onClose();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isPending, onClose]);
+
   function change(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
@@ -108,18 +116,19 @@ export default function TaskFormModal({ projectId, task, onClose }) {
           exit={{ opacity: 0 }}
           onClick={onClose}
         />
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="pointer-events-none fixed inset-0 z-50 flex justify-end">
           <motion.section
             role="dialog"
             aria-modal="true"
             aria-labelledby="task-form-title"
-            initial={{ opacity: 0, scale: 0.97, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "spring", stiffness: 340, damping: 34 }}
+            className="pointer-events-auto h-full w-full max-w-xl overflow-y-auto border-l border-slate-200 bg-white shadow-[-24px_0_60px_rgba(15,23,42,0.14)]"
           >
             <div className="h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-400" />
-            <header className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+            <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-6 py-5 backdrop-blur">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50">
                   <ListChecks size={17} className="text-indigo-500" />
@@ -128,7 +137,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
                   <h2 id="task-form-title" className="font-display font-semibold text-slate-800">
                     {isEdit ? "Edit Task" : "New Task"}
                   </h2>
-                  <p className="text-xs text-slate-400">Saved directly to ERPNext</p>
+                  <p className="text-xs text-slate-400">{projectId} · Saved directly to ERPNext</p>
                 </div>
               </div>
               <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
@@ -136,7 +145,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
               </button>
             </header>
 
-            <form onSubmit={submit} className="flex flex-col gap-5 p-6">
+            <form onSubmit={submit} className="flex min-h-[calc(100vh-82px)] flex-col gap-5 p-6">
               {serverError && (
                 <div className="rounded-lg border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-600">
                   {serverError}
@@ -151,7 +160,6 @@ export default function TaskFormModal({ projectId, task, onClose }) {
                 <Field label="Status">
                   <select name="status" value={form.status} onChange={change} disabled={isPending} className={controlClass}>
                     {TASK_COLUMNS.map((column) => <option key={column.id}>{column.id}</option>)}
-                    <option>Cancelled</option>
                   </select>
                 </Field>
                 <Field label="Priority">
@@ -177,7 +185,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
                 <textarea name="description" value={form.description} onChange={change} disabled={isPending} className={cn(controlClass, "min-h-28 resize-y")} placeholder="Task details, expected result, or notes…" />
               </Field>
 
-              <footer className="flex justify-end gap-2 border-t border-slate-100 pt-5">
+              <footer className="mt-auto flex justify-end gap-2 border-t border-slate-100 pt-5">
                 <button type="button" onClick={onClose} disabled={isPending} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
                 <button type="submit" disabled={isPending} className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 disabled:opacity-60">
                   {isPending && <Loader2 size={14} className="animate-spin" />}

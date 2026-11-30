@@ -55,7 +55,7 @@ Acceptance criteria:
 | TSK-01 | Kanban status updates | High | Partially complete |
 | TSK-02 | Task create/edit/delete UI | Critical | In progress |
 | TSK-03 | Assignment and “My Tasks” | Critical | Planned |
-| TSK-04 | Search, filters, and saved views | High | Planned |
+| TSK-04 | Search, filters, and saved views | High | In progress |
 | TSK-05 | Table/list view | High | Planned |
 | TSK-06 | Calendar and Gantt views | Medium | Planned |
 | TSK-07 | Dependencies and subtasks | Medium | Planned |

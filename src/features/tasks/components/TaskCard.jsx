@@ -61,6 +61,15 @@ export default function TaskCard({
   return (
     <div ref={setNodeRef} style={style} className="touch-none">
       <motion.div
+        role={onEdit ? "button" : undefined}
+        tabIndex={onEdit ? 0 : undefined}
+        onClick={() => onEdit?.(task)}
+        onKeyDown={(event) => {
+          if (onEdit && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            onEdit(task);
+          }
+        }}
         whileHover={!isSortableDragging ? { y: -2, boxShadow: "0 6px 20px -4px rgba(99,102,241,0.15)" } : {}}
         transition={{ duration: 0.15 }}
         className={cn(
@@ -76,6 +85,7 @@ export default function TaskCard({
         <button
           type="button"
           aria-label={`Drag ${task.subject}`}
+          onClick={(event) => event.stopPropagation()}
           className="absolute left-0 top-0 flex h-full w-5 flex-col items-center justify-center rounded-l-xl text-slate-300 opacity-0 transition-opacity hover:text-indigo-400 group-hover:opacity-100"
           {...attributes}
           {...listeners}
@@ -106,7 +116,7 @@ export default function TaskCard({
             {!isDragging && onEdit && (
               <button
                 type="button"
-                onClick={() => onEdit(task)}
+                onClick={(event) => { event.stopPropagation(); onEdit(task); }}
                 className="rounded p-1 text-slate-300 opacity-0 hover:bg-indigo-50 hover:text-indigo-500 group-hover:opacity-100"
                 aria-label={`Edit ${task.subject}`}
               >
@@ -116,7 +126,7 @@ export default function TaskCard({
             {!isDragging && onDelete && (
               <button
                 type="button"
-                onClick={() => onDelete(task)}
+                onClick={(event) => { event.stopPropagation(); onDelete(task); }}
                 className="rounded p-1 text-slate-300 opacity-0 hover:bg-rose-50 hover:text-rose-500 group-hover:opacity-100"
                 aria-label={`Delete ${task.subject}`}
               >
@@ -129,6 +139,21 @@ export default function TaskCard({
         {/* ── Task name / ID ── */}
         {task.name && (
           <p className="pl-1 text-[10px] font-mono text-slate-300">{task.name}</p>
+        )}
+
+        {Number(task.progress) > 0 && (
+          <div className="pl-1">
+            <div className="mb-1.5 flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400">
+              <span>Progress</span>
+              <span>{Math.min(100, Math.max(0, Number(task.progress)))}%</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
+                style={{ width: `${Math.min(100, Math.max(0, Number(task.progress)))}%` }}
+              />
+            </div>
+          </div>
         )}
 
         {/* ── Footer: due date + assignee ── */}

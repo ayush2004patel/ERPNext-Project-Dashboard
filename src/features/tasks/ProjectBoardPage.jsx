@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -14,6 +14,10 @@ import {
   ListTodo,
   CalendarRange,
   Users,
+  Search,
+  SlidersHorizontal,
+  X,
+  ChevronDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
@@ -119,6 +123,8 @@ export default function ProjectBoardPage() {
   const [formTask, setFormTask] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteTaskTarget, setDeleteTaskTarget] = useState(null);
+  const [search, setSearch] = useState("");
+  const [priority, setPriority] = useState("");
 
   const {
     data:      project,
@@ -136,8 +142,19 @@ export default function ProjectBoardPage() {
     { enabled: Boolean(projectId) }
   );
 
-  const tasks = tasksData?.data ?? [];
+  const tasks = useMemo(() => tasksData?.data ?? [], [tasksData]);
   const deleteTask = useDeleteTask();
+  const filteredTasks = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+    return tasks.filter((task) => {
+      const matchesSearch = !normalizedSearch ||
+        task.subject?.toLowerCase().includes(normalizedSearch) ||
+        task.name?.toLowerCase().includes(normalizedSearch);
+      const matchesPriority = !priority || task.priority === priority;
+      return matchesSearch && matchesPriority;
+    });
+  }, [tasks, search, priority]);
+  const hasFilters = Boolean(search || priority);
 
   function openCreateTask() {
     setFormTask(null);
@@ -177,6 +194,7 @@ export default function ProjectBoardPage() {
     "Working":        "bg-amber-400",
     "Pending Review": "bg-violet-500",
     "Completed":      "bg-emerald-500",
+    "Cancelled":      "bg-slate-400",
   };
 
   return (
@@ -288,6 +306,33 @@ export default function ProjectBoardPage() {
         </motion.div>
       )}
 
+      <div className="surface-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search tasks by subject or ID…"
+            className="h-10 w-full rounded-xl border-0 bg-slate-50 pl-9 pr-9 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20"
+          />
+          {search && <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><X size={14} /></button>}
+        </div>
+        <div className="relative min-w-44">
+          <SlidersHorizontal size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <select value={priority} onChange={(event) => setPriority(event.target.value)} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 pl-9 pr-8 text-sm text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20">
+            <option value="">All priorities</option>
+            <option>Urgent</option><option>High</option><option>Medium</option><option>Low</option>
+          </select>
+          <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        </div>
+        {hasFilters && (
+          <button type="button" onClick={() => { setSearch(""); setPriority(""); }} className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-700">
+            <X size={13} /> Clear
+          </button>
+        )}
+        {!tasksLoading && <span className="whitespace-nowrap px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">{filteredTasks.length} of {tasks.length} tasks</span>}
+      </div>
+
       {/* ── Error state ── */}
       {tasksError && (
         <div className={cn(
@@ -312,11 +357,20 @@ export default function ProjectBoardPage() {
         {tasksLoading ? (
           <BoardSkeleton />
         ) : (
+          filteredTasks.length === 0 && hasFilters ? (
+            <div className="surface-card flex min-h-64 flex-col items-center justify-center p-8 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><Search size={20} /></div>
+              <p className="mt-3 text-sm font-bold text-slate-700">No matching tasks</p>
+              <p className="mt-1 text-xs text-slate-400">Try a different search or priority filter.</p>
+              <button type="button" onClick={() => { setSearch(""); setPriority(""); }} className="mt-4 text-xs font-bold text-indigo-600">Clear filters</button>
+            </div>
+          ) : (
           <KanbanBoard
-            tasks={tasks}
+            tasks={filteredTasks}
             onEditTask={openEditTask}
             onDeleteTask={openDeleteTask}
           />
+          )
         )}
       </div>
 

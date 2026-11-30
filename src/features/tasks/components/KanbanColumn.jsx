@@ -34,6 +34,13 @@ const COLUMN_STYLES = {
     ring:    "ring-emerald-400/30",
     bg:      "bg-emerald-50/30",
   },
+  "Cancelled":      {
+    header:  "text-slate-600",
+    dot:     "bg-slate-400",
+    count:   "bg-slate-100 text-slate-500",
+    ring:    "ring-slate-400/30",
+    bg:      "bg-slate-100/60",
+  },
 };
 
 const FALLBACK_STYLE = {
