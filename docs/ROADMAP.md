@@ -28,6 +28,8 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Redesign the application shell, responsive navigation, and top bar.
 - [x] Redesign the dashboard as a project command center.
 - [x] Apply shared surface styling to projects, Kanban, analytics, and settings.
+- [x] Redesign the Projects portfolio with metrics, filtering, and grid/table views.
+- [x] Establish the project workspace header and tab navigation framework.
 - [ ] Continue page-specific redesigns as each Phase 1 workflow is implemented.
 
 - [ ] Add project detail/overview workspace.

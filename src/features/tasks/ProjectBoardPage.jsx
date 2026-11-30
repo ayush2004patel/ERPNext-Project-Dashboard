@@ -9,6 +9,11 @@ import {
   Plus,
   Loader2,
   Trash2,
+  KanbanSquare,
+  LayoutDashboard,
+  ListTodo,
+  CalendarRange,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
@@ -65,6 +70,14 @@ function StatPill({ label, value, color }) {
     </div>
   );
 }
+
+const WORKSPACE_TABS = [
+  { label: "Overview", icon: LayoutDashboard, disabled: true },
+  { label: "Board", icon: KanbanSquare, active: true },
+  { label: "Tasks", icon: ListTodo, disabled: true },
+  { label: "Timeline", icon: CalendarRange, disabled: true },
+  { label: "Team", icon: Users, disabled: true },
+];
 
 // ─── Board skeleton ───────────────────────────────────────────────────────────
 function BoardSkeleton() {
@@ -167,7 +180,7 @@ export default function ProjectBoardPage() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-5 pb-6">
 
       {/* ── Breadcrumb back ── */}
       <div className="flex items-center gap-2">
@@ -196,27 +209,30 @@ export default function ProjectBoardPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        className="relative overflow-hidden rounded-3xl bg-[#111827] p-6 text-white shadow-[0_20px_50px_rgba(15,23,42,0.13)] sm:p-7"
       >
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
-            <FolderKanban size={18} className="text-indigo-500" />
-          </div>
-          <div>
-            <h1 className="font-display text-xl font-bold text-slate-900">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(99,102,241,0.42),transparent_24rem)]" />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10">
+              <FolderKanban size={20} className="text-indigo-200" />
+            </div>
+            <div>
+            <div className="mb-2 flex flex-wrap gap-2"><span className="rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300 ring-1 ring-emerald-300/20">{project?.status || "Project"}</span>{project?.company && <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[10px] font-semibold text-slate-300 ring-1 ring-white/10">{project.company}</span>}</div>
+            <h1 className="font-display text-2xl font-bold tracking-[-0.04em] text-white">
               {projectLoading
-                ? <span className="inline-block h-6 w-48 animate-pulse rounded-full bg-slate-200" />
+                ? <span className="inline-block h-7 w-48 animate-pulse rounded-full bg-white/10" />
                 : project?.project_name ?? projectId
               }
             </h1>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-400">
               {tasksLoading
                 ? "Loading tasks…"
                 : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · Kanban board`
               }
             </p>
+            </div>
           </div>
-        </div>
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-2">
@@ -224,9 +240,9 @@ export default function ProjectBoardPage() {
             onClick={() => refetch()}
             disabled={tasksLoading}
             className={cn(
-              "flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2",
-              "text-xs font-medium text-slate-500 shadow-sm",
-              "transition-colors hover:border-slate-300 hover:text-slate-700",
+              "flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/10 px-3 py-2.5",
+              "text-xs font-semibold text-slate-200 backdrop-blur",
+              "transition-colors hover:bg-white/15 hover:text-white",
               "disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >
@@ -236,13 +252,22 @@ export default function ProjectBoardPage() {
           <button
             type="button"
             onClick={openCreateTask}
-            className="flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-600"
+            className="flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 shadow-lg hover:bg-indigo-50"
           >
             <Plus size={13} />
             New task
           </button>
         </div>
+        </div>
       </motion.div>
+
+      <div className="surface-card flex items-center gap-1 overflow-x-auto p-1.5">
+        {WORKSPACE_TABS.map((tab) => {
+          const TabIcon = tab.icon;
+          return <button key={tab.label} type="button" disabled={tab.disabled} title={tab.disabled ? `${tab.label} is planned` : tab.label} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition", tab.active ? "bg-slate-950 text-white shadow-md" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600", tab.disabled && "cursor-not-allowed opacity-60")}><TabIcon size={14} />{tab.label}</button>;
+        })}
+        <span className="ml-auto hidden pr-3 text-[10px] font-medium text-slate-400 sm:block">Project workspace</span>
+      </div>
 
       {/* ── Column stats pills ── */}
       {!tasksLoading && tasks.length > 0 && (

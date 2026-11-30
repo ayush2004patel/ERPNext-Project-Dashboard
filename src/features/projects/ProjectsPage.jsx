@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
@@ -8,6 +9,13 @@ import {
   AlertTriangle,
   Loader2,
   ChevronDown,
+  Grid3X3,
+  Rows3,
+  FolderCheck,
+  Clock3,
+  TrendingUp,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProjects }      from "@/hooks/useProjects";
@@ -44,6 +52,49 @@ function ProjectCardSkeleton() {
       <div className="flex items-center justify-between">
         <div className="h-3 w-24 animate-pulse rounded-full bg-slate-100" />
         <div className="h-6 w-6 animate-pulse rounded-full bg-slate-100" />
+      </div>
+    </div>
+  );
+}
+
+function PortfolioMetric({ icon: MetricIcon, label, value, helper, color }) {
+  return (
+    <div className="surface-card flex items-center gap-4 p-4">
+      <div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", color)}>
+        <MetricIcon size={17} />
+      </div>
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>
+        <div className="mt-0.5 flex items-baseline gap-2"><span className="font-display text-xl font-bold text-slate-900">{value}</span><span className="text-[10px] text-slate-400">{helper}</span></div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectTable({ projects, onEdit, onDelete }) {
+  return (
+    <div className="surface-card overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[760px] text-left">
+          <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            <tr><th className="px-5 py-3.5">Project</th><th className="px-4 py-3.5">Status</th><th className="px-4 py-3.5">Progress</th><th className="px-4 py-3.5">Due date</th><th className="px-4 py-3.5">Company</th><th className="px-5 py-3.5 text-right">Actions</th></tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {projects.map((project) => {
+              const progress = Math.round(project.percent_complete ?? 0);
+              return (
+                <tr key={project.name} className="group hover:bg-slate-50/70">
+                  <td className="px-5 py-4"><Link to={`/projects/${encodeURIComponent(project.name)}`} className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><FolderOpen size={15} /></span><span><span className="block max-w-64 truncate text-sm font-bold text-slate-800 group-hover:text-indigo-700">{project.project_name || project.name}</span><span className="block text-[10px] text-slate-400">{project.name}</span></span></Link></td>
+                  <td className="px-4 py-4"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">{project.status || "Unknown"}</span></td>
+                  <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" style={{ width: `${progress}%` }} /></div><span className="text-xs font-semibold text-slate-500">{progress}%</span></div></td>
+                  <td className="px-4 py-4 text-xs text-slate-500">{project.expected_end_date || "No date"}</td>
+                  <td className="max-w-40 truncate px-4 py-4 text-xs text-slate-500">{project.company || "—"}</td>
+                  <td className="px-5 py-4"><div className="flex justify-end gap-1"><button type="button" onClick={() => onEdit(project)} className="rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" aria-label="Edit project"><Pencil size={14} /></button><button type="button" onClick={() => onDelete(project)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Delete project"><Trash2 size={14} /></button></div></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -159,6 +210,7 @@ export default function ProjectsPage() {
   const [modalOpen,     setModalOpen]     = useState(false);
   const [editProject,   setEditProject]   = useState(null);   // project to edit
   const [deleteTarget,  setDeleteTarget]  = useState(null);   // project to delete
+  const [viewMode, setViewMode] = useState("grid");
 
   // Fetch all projects (client-side filter for instant search UX)
   const {
@@ -189,6 +241,15 @@ export default function ProjectsPage() {
   }, [allProjects, search, statusFilter]);
 
   const isFiltered = Boolean(search || statusFilter);
+  const portfolio = useMemo(() => {
+    const open = allProjects.filter((project) => project.status === "Open").length;
+    const completed = allProjects.filter((project) => project.status === "Completed").length;
+    const avgProgress = allProjects.length
+      ? Math.round(allProjects.reduce((sum, project) => sum + (project.percent_complete ?? 0), 0) / allProjects.length)
+      : 0;
+    const dueSoon = allProjects.filter((project) => project.expected_end_date && project.status !== "Completed").length;
+    return { open, completed, avgProgress, dueSoon };
+  }, [allProjects]);
 
   const handleOpenCreate = useCallback(() => {
     setEditProject(null);
@@ -211,13 +272,14 @@ export default function ProjectsPage() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-7 pb-8">
 
       {/* ── Page header ── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">Projects</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="eyebrow">Portfolio</p>
+          <h1 className="page-title mt-1">Projects</h1>
+          <p className="mt-1 text-sm text-slate-500">
             {loading
               ? "Loading projects…"
               : `${allProjects.length} project${allProjects.length !== 1 ? "s" : ""} total`}
@@ -227,7 +289,7 @@ export default function ProjectsPage() {
         <button
           onClick={handleOpenCreate}
           className={cn(
-            "flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5",
+            "flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5",
             "text-sm font-semibold text-white shadow-sm shadow-indigo-200",
             "transition-all hover:bg-indigo-600 active:scale-[0.98]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
@@ -238,6 +300,15 @@ export default function ProjectsPage() {
         </button>
       </div>
 
+      {!loading && !isError && (
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <PortfolioMetric icon={FolderOpen} label="Active" value={portfolio.open} helper="open projects" color="bg-indigo-50 text-indigo-600" />
+          <PortfolioMetric icon={FolderCheck} label="Completed" value={portfolio.completed} helper="delivered" color="bg-emerald-50 text-emerald-600" />
+          <PortfolioMetric icon={TrendingUp} label="Avg. progress" value={`${portfolio.avgProgress}%`} helper="portfolio" color="bg-violet-50 text-violet-600" />
+          <PortfolioMetric icon={Clock3} label="Scheduled" value={portfolio.dueSoon} helper="with deadlines" color="bg-amber-50 text-amber-600" />
+        </div>
+      )}
+
       {/* ── Error banner ── */}
       {isError && (
         <div className="flex items-center gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -247,7 +318,7 @@ export default function ProjectsPage() {
       )}
 
       {/* ── Filters bar ── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="surface-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
         {/* Search */}
         <div className="relative flex-1">
           <Search
@@ -260,8 +331,8 @@ export default function ProjectsPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search projects…"
             className={cn(
-              "w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-9",
-              "text-sm text-slate-800 placeholder-slate-400 shadow-sm",
+              "w-full rounded-xl border-0 bg-slate-50 py-2.5 pl-9 pr-9",
+              "text-sm text-slate-800 placeholder-slate-400",
               "transition-colors focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             )}
           />
@@ -281,8 +352,8 @@ export default function ProjectsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className={cn(
-              "w-full appearance-none rounded-xl border border-slate-200 bg-white",
-              "py-2.5 pl-3.5 pr-8 text-sm text-slate-700 shadow-sm",
+              "w-full appearance-none rounded-xl border-0 bg-slate-50",
+              "py-2.5 pl-3.5 pr-8 text-sm text-slate-700",
               "transition-colors focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             )}
           >
@@ -311,6 +382,11 @@ export default function ProjectsPage() {
             </motion.button>
           )}
         </AnimatePresence>
+        <div className="hidden h-7 w-px bg-slate-200 sm:block" />
+        <div className="flex rounded-xl bg-slate-100 p-1">
+          <button type="button" onClick={() => setViewMode("grid")} className={cn("flex h-8 w-8 items-center justify-center rounded-lg", viewMode === "grid" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")} aria-label="Grid view"><Grid3X3 size={14} /></button>
+          <button type="button" onClick={() => setViewMode("table")} className={cn("flex h-8 w-8 items-center justify-center rounded-lg", viewMode === "table" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")} aria-label="Table view"><Rows3 size={14} /></button>
+        </div>
       </div>
 
       {/* ── Results summary ── */}
@@ -321,7 +397,7 @@ export default function ProjectsPage() {
       )}
 
       {/* ── Grid ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className={cn(viewMode === "grid" && "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4")}>
         {loading
           ? Array.from({ length: 8 }).map((_, i) => <ProjectCardSkeleton key={i} />)
           : filtered.length === 0
@@ -332,7 +408,9 @@ export default function ProjectsPage() {
               onCreate={handleOpenCreate}
             />
           )
-          : filtered.map((project, i) => (
+          : viewMode === "table" ? (
+            <ProjectTable projects={filtered} onEdit={handleOpenEdit} onDelete={setDeleteTarget} />
+          ) : filtered.map((project, i) => (
             <ProjectCard
               key={project.name}
               project={project}
