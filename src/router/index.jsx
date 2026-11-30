@@ -9,6 +9,7 @@ import AppShell from "@/components/layout/AppShell";
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
 const ProjectsPage = lazy(() => import("@/features/projects/ProjectsPage"));
 const ProjectBoardPage = lazy(() => import("@/features/tasks/ProjectBoardPage"));
+const MyTasksPage = lazy(() => import("@/features/tasks/MyTasksPage"));
 const AnalyticsPage = lazy(() => import("@/features/analytics/AnalyticsPage"));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -47,6 +48,10 @@ const router = createBrowserRouter([
             element: <ProjectBoardPage />,
           },
         ],
+      },
+      {
+        path: "my-tasks",
+        element: <MyTasksPage />,
       },
       {
         path: "analytics",

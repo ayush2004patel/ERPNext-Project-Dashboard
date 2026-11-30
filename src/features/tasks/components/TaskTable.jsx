@@ -45,7 +45,7 @@ export default function TaskTable({ tasks, onEdit, onDelete }) {
               <th className="px-4 py-3.5">Progress</th>
               <th className="px-4 py-3.5">Due date</th>
               <th className="px-4 py-3.5">Assignee</th>
-              <th className="px-5 py-3.5 text-right">Actions</th>
+              {onDelete && <th className="px-5 py-3.5 text-right">Actions</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -65,7 +65,7 @@ export default function TaskTable({ tasks, onEdit, onDelete }) {
                   <td className="px-4 py-4"><div className="flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" style={{ width: `${progress}%` }} /></div><span className="w-8 text-right text-xs font-semibold text-slate-500">{progress}%</span></div></td>
                   <td className="px-4 py-4 text-xs"><DueDate task={task} /></td>
                   <td className="px-4 py-4"><span className="inline-flex max-w-40 items-center gap-1.5 truncate text-xs text-slate-500"><UserRound size={13} className="shrink-0 text-slate-400" />{assignee || "Unassigned"}</span></td>
-                  <td className="px-5 py-4"><div className="flex justify-end gap-1"><button type="button" onClick={() => onEdit(task)} className="rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Edit ${task.subject}`}><Pencil size={14} /></button><button type="button" onClick={() => onDelete(task)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Delete ${task.subject}`}><Trash2 size={14} /></button></div></td>
+                  {onDelete && <td className="px-5 py-4"><div className="flex justify-end gap-1"><button type="button" onClick={() => onEdit(task)} className="rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Edit ${task.subject}`}><Pencil size={14} /></button><button type="button" onClick={() => onDelete(task)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Delete ${task.subject}`}><Trash2 size={14} /></button></div></td>}
                 </tr>
               );
             })}

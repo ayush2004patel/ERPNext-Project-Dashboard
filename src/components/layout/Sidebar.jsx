@@ -6,6 +6,7 @@ import {
   ChevronRight,
   FolderKanban,
   LayoutDashboard,
+  ListChecks,
   Settings,
   Sparkles,
   Workflow,
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { label: "Overview", to: "/", icon: LayoutDashboard, end: true },
   { label: "Projects", to: "/projects", icon: FolderKanban },
+  { label: "My Tasks", to: "/my-tasks", icon: ListChecks },
   { label: "Analytics", to: "/analytics", icon: BarChart3 },
 ];
 

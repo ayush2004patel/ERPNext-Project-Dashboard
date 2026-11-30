@@ -17,6 +17,7 @@ function initialForm(task) {
     exp_start_date: task?.exp_start_date ?? "",
     exp_end_date: task?.exp_end_date ?? "",
     description: task?.description ?? "",
+    parent_task: task?.parent_task ?? "",
   };
 }
 
@@ -92,6 +93,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
       exp_start_date: form.exp_start_date || null,
       exp_end_date: form.exp_end_date || null,
       description: form.description.trim(),
+      parent_task: form.parent_task.trim() || null,
     };
 
     const callbacks = {
@@ -192,6 +194,10 @@ export default function TaskFormModal({ projectId, task, onClose }) {
 
               <Field label={<span className="flex items-center gap-1.5"><FileText size={12} /> Description</span>}>
                 <textarea name="description" value={form.description} onChange={change} disabled={isPending} className={cn(controlClass, "min-h-28 resize-y")} placeholder="Task details, expected result, or notes…" />
+              </Field>
+
+              <Field label="Parent task ID">
+                <input name="parent_task" value={form.parent_task} onChange={change} disabled={isPending} className={controlClass} placeholder="Optional, for example TASK-00012" />
               </Field>
 
               <footer className="mt-auto flex justify-end gap-2 border-t border-slate-100 pt-5">

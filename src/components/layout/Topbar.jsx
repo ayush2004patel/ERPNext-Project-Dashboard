@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const ROUTE_LABELS = {
   "/": "Overview",
   "/projects": "Projects",
+  "/my-tasks": "My Tasks",
   "/analytics": "Analytics",
   "/settings": "Settings",
 };
