@@ -26,6 +26,7 @@ import { useToast } from "@/hooks/useToast";
 import KanbanBoard from "./KanbanBoard";
 import { TASK_COLUMNS } from "./taskColumns";
 import TaskFormModal from "./components/TaskFormModal";
+import TaskTable from "./components/TaskTable";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
   if (!task) return null;
@@ -78,8 +79,8 @@ function StatPill({ label, value, color }) {
 
 const WORKSPACE_TABS = [
   { label: "Overview", icon: LayoutDashboard, disabled: true },
-  { label: "Board", icon: KanbanSquare, active: true },
-  { label: "Tasks", icon: ListTodo, disabled: true },
+  { label: "Board", icon: KanbanSquare, view: "board" },
+  { label: "Tasks", icon: ListTodo, view: "table" },
   { label: "Timeline", icon: CalendarRange, disabled: true },
   { label: "Team", icon: Users, disabled: true },
 ];
@@ -126,6 +127,7 @@ export default function ProjectBoardPage() {
   const [deleteTaskTarget, setDeleteTaskTarget] = useState(null);
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("");
+  const [viewMode, setViewMode] = useState("board");
 
   const {
     data:      project,
@@ -253,7 +255,7 @@ export default function ProjectBoardPage() {
             <p className="mt-1 text-xs text-slate-400">
               {tasksLoading
                 ? "Loading tasks…"
-                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · Kanban board`
+                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${viewMode === "board" ? "Kanban board" : "Table view"}`
               }
             </p>
             </div>
@@ -289,7 +291,8 @@ export default function ProjectBoardPage() {
       <div className="surface-card flex items-center gap-1 overflow-x-auto p-1.5">
         {WORKSPACE_TABS.map((tab) => {
           const TabIcon = tab.icon;
-          return <button key={tab.label} type="button" disabled={tab.disabled} title={tab.disabled ? `${tab.label} is planned` : tab.label} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition", tab.active ? "bg-slate-950 text-white shadow-md" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600", tab.disabled && "cursor-not-allowed opacity-60")}><TabIcon size={14} />{tab.label}</button>;
+          const active = tab.view === viewMode;
+          return <button key={tab.label} type="button" disabled={tab.disabled} onClick={() => tab.view && setViewMode(tab.view)} title={tab.disabled ? `${tab.label} is planned` : tab.label} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition", active ? "bg-slate-950 text-white shadow-md" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600", tab.disabled && "cursor-not-allowed opacity-60")}><TabIcon size={14} />{tab.label}</button>;
         })}
         <span className="ml-auto hidden pr-3 text-[10px] font-medium text-slate-400 sm:block">Project workspace</span>
       </div>
@@ -359,7 +362,7 @@ export default function ProjectBoardPage() {
         </div>
       )}
 
-      {/* ── Board ── */}
+      {/* ── Board / table ── */}
       <div className="min-h-0 flex-1">
         {tasksLoading ? (
           <BoardSkeleton />
@@ -372,11 +375,15 @@ export default function ProjectBoardPage() {
               <button type="button" onClick={() => { setSearch(""); setPriority(""); }} className="mt-4 text-xs font-bold text-indigo-600">Clear filters</button>
             </div>
           ) : (
-          <KanbanBoard
-            tasks={filteredTasks}
-            onEditTask={openEditTask}
-            onDeleteTask={openDeleteTask}
-          />
+          viewMode === "board" ? (
+            <KanbanBoard
+              tasks={filteredTasks}
+              onEditTask={openEditTask}
+              onDeleteTask={openDeleteTask}
+            />
+          ) : (
+            <TaskTable tasks={filteredTasks} onEdit={openEditTask} onDelete={openDeleteTask} />
+          )
           )
         )}
       </div>

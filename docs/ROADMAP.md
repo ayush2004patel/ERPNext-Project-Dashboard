@@ -39,7 +39,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [ ] Add assignee, priority, progress, dates, description, and parent task fields.
 - [x] Add project-board task search and priority filters. Saved/global filters remain planned.
 - [ ] Add “My Tasks” page.
-- [ ] Add table/list view alongside Kanban.
+- [x] Add table/list view alongside Kanban.
 - [x] Handle Cancelled status explicitly. Custom status discovery remains planned.
 - [x] Add mutation success/error notifications.
 - [ ] Respect permissions in available actions.
