@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { getConnectionStatus } from "@/api";
+import { getAssignableUsers, getConnectionStatus } from "@/api";
 
 export const systemKeys = {
   connection: ["system", "connection"],
+  users: ["system", "assignable-users"],
 };
 
 export function useConnectionStatus(queryOptions = {}) {
@@ -10,6 +11,16 @@ export function useConnectionStatus(queryOptions = {}) {
     queryKey: systemKeys.connection,
     queryFn: getConnectionStatus,
     staleTime: 30_000,
+    retry: false,
+    ...queryOptions,
+  });
+}
+
+export function useAssignableUsers(queryOptions = {}) {
+  return useQuery({
+    queryKey: systemKeys.users,
+    queryFn: getAssignableUsers,
+    staleTime: 1000 * 60 * 10,
     retry: false,
     ...queryOptions,
   });

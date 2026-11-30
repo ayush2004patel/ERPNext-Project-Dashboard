@@ -36,7 +36,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Add project detail/overview workspace.
 - [x] Add task create and edit drawer/modal.
 - [x] Add task delete with confirmation.
-- [ ] Add assignee, priority, progress, dates, description, and parent task fields. All except assignment editing are complete.
+- [x] Add assignee, priority, progress, dates, description, and parent task fields.
 - [x] Add project-board task search and priority filters. Saved/global filters remain planned.
 - [x] Add “My Tasks” page.
 - [x] Add table/list view alongside Kanban.

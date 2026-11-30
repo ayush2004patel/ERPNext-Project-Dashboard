@@ -6,6 +6,7 @@ import {
   updateTask,
   updateTaskStatus,
   deleteTask,
+  updateTaskAssignees,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -159,6 +160,19 @@ export function useDeleteTask(mutationOptions = {}) {
     onSuccess: (_, taskId) => {
       queryClient.removeQueries({ queryKey: taskKeys.detail(taskId) });
       queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+    },
+    ...mutationOptions,
+  });
+}
+
+export function useUpdateTaskAssignees(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ taskId, currentAssignees, nextAssignees }) =>
+      updateTaskAssignees(taskId, currentAssignees, nextAssignees),
+    onSuccess: ({ taskId }) => {
+      queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: taskKeys.detail(taskId) });
     },
     ...mutationOptions,
   });

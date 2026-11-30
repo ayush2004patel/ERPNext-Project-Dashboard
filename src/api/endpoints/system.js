@@ -19,3 +19,15 @@ export async function getConnectionStatus() {
         : "ERPNext session",
   };
 }
+
+export async function getAssignableUsers() {
+  const { data } = await client.get("/api/resource/User", {
+    params: {
+      fields: JSON.stringify(["name", "full_name", "user_image"]),
+      filters: JSON.stringify([["enabled", "=", 1], ["user_type", "=", "System User"]]),
+      limit_page_length: 500,
+      order_by: "full_name asc",
+    },
+  });
+  return data.data ?? [];
+}

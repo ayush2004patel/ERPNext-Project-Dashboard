@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, FileText, Loader2, ListChecks, X } from "lucide-react";
+import { Calendar, Check, FileText, Loader2, ListChecks, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCreateTask, useUpdateTask } from "@/hooks/useTasks";
+import { useCreateTask, useUpdateTask, useUpdateTaskAssignees } from "@/hooks/useTasks";
+import { useAssignableUsers } from "@/hooks/useSystem";
 import { useToast } from "@/hooks/useToast";
+import { getTaskAssignees } from "@/lib/assignments";
 import { TASK_COLUMNS } from "../taskColumns";
 
 const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
@@ -56,10 +58,13 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   const [form, setForm] = useState(() => initialForm(task));
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
+  const [selectedAssignees, setSelectedAssignees] = useState(() => getTaskAssignees(task));
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
+  const updateAssignees = useUpdateTaskAssignees();
+  const usersQuery = useAssignableUsers();
   const toast = useToast();
-  const isPending = createTask.isPending || updateTask.isPending;
+  const isPending = createTask.isPending || updateTask.isPending || updateAssignees.isPending;
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -96,11 +101,25 @@ export default function TaskFormModal({ projectId, task, onClose }) {
       parent_task: form.parent_task.trim() || null,
     };
 
+    const saveComplete = () => {
+      toast.success(isEdit ? "Task updated" : "Task created", `${payload.subject} and its assignments were saved to ERPNext.`);
+      onClose();
+    };
+    const saveAssignments = (savedTask) => {
+      const currentAssignees = isEdit ? getTaskAssignees(task) : [];
+      const unchanged = currentAssignees.length === selectedAssignees.length && currentAssignees.every((user) => selectedAssignees.includes(user));
+      if (unchanged) return saveComplete();
+      updateAssignees.mutate({ taskId: savedTask.name, currentAssignees, nextAssignees: selectedAssignees }, {
+        onSuccess: saveComplete,
+        onError: (error) => {
+          const message = error?.message ?? "Task fields were saved, but assignments could not be updated.";
+          setServerError(message);
+          toast.error("Assignment update failed", message);
+        },
+      });
+    };
     const callbacks = {
-      onSuccess: () => {
-        toast.success(isEdit ? "Task updated" : "Task created", `${payload.subject} was saved to ERPNext.`);
-        onClose();
-      },
+      onSuccess: saveAssignments,
       onError: (error) => {
         const message = error?.message ?? "Task could not be saved.";
         setServerError(message);
@@ -199,6 +218,17 @@ export default function TaskFormModal({ projectId, task, onClose }) {
               <Field label="Parent task ID">
                 <input name="parent_task" value={form.parent_task} onChange={change} disabled={isPending} className={controlClass} placeholder="Optional, for example TASK-00012" />
               </Field>
+
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500"><Users size={12} /> Assignees</span><span className="text-[10px] font-medium text-slate-400">{selectedAssignees.length} selected</span></div>
+                <div className="max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2">
+                  {usersQuery.isPending ? <div className="flex items-center gap-2 px-2 py-3 text-xs text-slate-400"><Loader2 size={13} className="animate-spin" /> Loading ERPNext users…</div> : usersQuery.isError ? <p className="px-2 py-3 text-xs leading-5 text-amber-700">Users could not be loaded. Your ERPNext account may not have permission to read the User list.</p> : usersQuery.data?.length ? usersQuery.data.map((user) => {
+                    const selected = selectedAssignees.includes(user.name);
+                    return <button key={user.name} type="button" disabled={isPending} onClick={() => setSelectedAssignees((current) => selected ? current.filter((value) => value !== user.name) : [...current, user.name])} className={cn("flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-white", selected && "bg-white shadow-sm")}><span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-md border", selected ? "border-indigo-500 bg-indigo-500 text-white" : "border-slate-300 bg-white text-transparent")}><Check size={12} /></span><span className="min-w-0"><span className="block truncate text-xs font-semibold text-slate-700">{user.full_name || user.name}</span><span className="block truncate text-[10px] text-slate-400">{user.name}</span></span></button>;
+                  }) : <p className="px-2 py-3 text-xs text-slate-400">No assignable ERPNext users found.</p>}
+                </div>
+                <p className="text-[10px] leading-4 text-slate-400">Changes use ERPNext’s assignment API and will also appear in ERPNext Desk.</p>
+              </div>
 
               <footer className="mt-auto flex justify-end gap-2 border-t border-slate-100 pt-5">
                 <button type="button" onClick={onClose} disabled={isPending} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>

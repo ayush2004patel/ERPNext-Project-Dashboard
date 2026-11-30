@@ -81,6 +81,36 @@ export async function getTask(taskId) {
   return data.data;
 }
 
+export async function assignTask(taskId, user) {
+  const { data } = await client.post("/api/method/frappe.desk.form.assign_to.add", {
+    doctype: "Task",
+    name: taskId,
+    assign_to: JSON.stringify([user]),
+  });
+  return data.message;
+}
+
+export async function unassignTask(taskId, user) {
+  const { data } = await client.post("/api/method/frappe.desk.form.assign_to.remove", {
+    doctype: "Task",
+    name: taskId,
+    assign_to: user,
+  });
+  return data.message;
+}
+
+export async function updateTaskAssignees(taskId, currentAssignees, nextAssignees) {
+  const current = new Set(currentAssignees);
+  const next = new Set(nextAssignees);
+  const additions = [...next].filter((user) => !current.has(user));
+  const removals = [...current].filter((user) => !next.has(user));
+  await Promise.all([
+    ...additions.map((user) => assignTask(taskId, user)),
+    ...removals.map((user) => unassignTask(taskId, user)),
+  ]);
+  return { taskId, assignees: nextAssignees };
+}
+
 // ─── createTask ───────────────────────────────────────────────────────────────
 /**
  * Create a new task.
