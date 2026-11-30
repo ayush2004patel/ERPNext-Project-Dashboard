@@ -2,7 +2,7 @@
 
 This roadmap favors a stable ERPNext integration before expanding the interface. Phase completion means its acceptance criteria pass, not merely that screens exist.
 
-## Phase 0 — Stabilize the foundation
+## Phase 0 — Stabilize the foundation ✅
 
 **Goal:** make the existing application reliable enough to extend.
 
@@ -12,9 +12,9 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Choose and document the authentication approach.
 - [x] Add missing task assignment fields and basic parsing.
 - [x] Add an application error boundary and connection diagnostics.
-- [x] Remove unused Vite starter code and dead imports. Shared 404 code remains.
+- [x] Remove unused Vite starter code, dead imports, and placeholder pages.
 - [x] Add `.env.example` without secrets.
-- [ ] Add basic unit-test infrastructure.
+- [x] Add basic unit-test infrastructure.
 
 **Exit criteria:** dashboard, projects, project board, and analytics render without runtime errors; lint and build pass.
 

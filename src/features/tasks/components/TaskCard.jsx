@@ -1,10 +1,10 @@
-import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Calendar, User, GripVertical, AlertCircle, Flag } from "lucide-react";
 import { format, parseISO, isPast, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
+import { getPrimaryAssignee } from "@/lib/assignments";
 
 // ─── Priority config ──────────────────────────────────────────────────────────
 const PRIORITY_CONFIG = {
@@ -51,16 +51,7 @@ export default function TaskCard({ task, isDragging = false }) {
   const isOverdue   = task.exp_end_date && isPast(parseISO(task.exp_end_date)) && task.status !== "Completed";
   const isDueToday  = task.exp_end_date && isToday(parseISO(task.exp_end_date));
 
-  const assignedName = useMemo(() => {
-    const raw = task.assigned_to ?? task._assign ?? "";
-    if (!raw) return null;
-    // _assign can be a JSON array of emails: ["user@example.com"]
-    try {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
-    } catch { /* not JSON */ }
-    return raw;
-  }, [task]);
+  const assignedName = getPrimaryAssignee(task);
 
   return (
     <div ref={setNodeRef} style={style} className="touch-none">

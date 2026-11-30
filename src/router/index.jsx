@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -5,16 +6,23 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { queryClient } from "@/lib/queryClient";
 import AppShell from "@/components/layout/AppShell";
 
-// ─── Page imports ─────────────────────────────────────────────────────────────
-// Swap these stubs for your real feature pages as you build them out.
-// The stub file lives at src/pages/index.jsx — replace each export there with
-// the real component when it's ready, and the router will automatically pick it up.
-import DashboardPage from "@/features/dashboard/DashboardPage";
-import ProjectsPage from "@/features/projects/ProjectsPage";
-import ProjectBoardPage from "@/features/tasks/ProjectBoardPage";
-import AnalyticsPage from "@/features/analytics/AnalyticsPage";
-import SettingsPage from "@/features/settings/SettingsPage";
-import { NotFoundPage } from "@/pages";
+const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
+const ProjectsPage = lazy(() => import("@/features/projects/ProjectsPage"));
+const ProjectBoardPage = lazy(() => import("@/features/tasks/ProjectBoardPage"));
+const AnalyticsPage = lazy(() => import("@/features/analytics/AnalyticsPage"));
+const SettingsPage = lazy(() => import("@/features/settings/SettingsPage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <div className="flex items-center gap-3 text-sm font-medium text-slate-400">
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-indigo-500" />
+        Loading page…
+      </div>
+    </div>
+  );
+}
 
 // ─── Route definitions ────────────────────────────────────────────────────────
 const router = createBrowserRouter([
@@ -68,7 +76,9 @@ const router = createBrowserRouter([
 export default function AppRouter() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <Suspense fallback={<RouteFallback />}>
+        <RouterProvider router={router} />
+      </Suspense>
 
       {/* Dev tools: only renders in development mode */}
       {import.meta.env.DEV && (

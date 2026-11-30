@@ -95,12 +95,10 @@ The project workspace can use nested tabs such as overview, board, tasks, timeli
 
 ## Immediate technical debt
 
-1. Fix Analytics runtime errors and all lint failures.
-2. Add richer current-user/session handling and an expired-session recovery path.
-3. Add assignment adapters for multi-user display and updates.
-4. Remove remaining placeholder-only page exports.
-5. Add formatting and testing infrastructure.
-6. Introduce route-level code splitting.
+1. Add richer current-user/session handling and an expired-session recovery path.
+2. Add assignment update support through ERPNext assignment methods.
+3. Add code formatting and integration/end-to-end testing.
+4. Implement reliable server-side pagination totals.
 
 ## Decisions still required
 

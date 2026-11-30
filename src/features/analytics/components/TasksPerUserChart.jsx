@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { motion } from "framer-motion";
 import { Users } from "lucide-react";
+import { getAssigneeDisplayName, getTaskAssignees } from "@/lib/assignments";
 
 // ─── Palette — cycle through these for each user ──────────────────────────────
 const BAR_COLORS = [
@@ -78,19 +79,8 @@ export default function TasksPerUserChart({
   const data = useMemo(() => {
     const counts = {};
     for (const task of tasks) {
-      // Handle _assign (JSON array) or assigned_to (plain string)
-      let assignees = [];
-      const raw = task._assign ?? task.assigned_to ?? "";
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) assignees = parsed;
-        else if (parsed) assignees = [parsed];
-      } catch {
-        if (raw) assignees = [raw];
-      }
-
-      for (const email of assignees) {
-        const key = nameMap[email] || email.split("@")[0] || "Unassigned";
+      for (const email of getTaskAssignees(task)) {
+        const key = nameMap[email] || getAssigneeDisplayName(email);
         counts[key] = (counts[key] ?? 0) + 1;
       }
     }

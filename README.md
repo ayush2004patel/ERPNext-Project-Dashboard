@@ -54,6 +54,7 @@ For local development only, `VITE_API_KEY` and `VITE_API_SECRET` can be set in `
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 
