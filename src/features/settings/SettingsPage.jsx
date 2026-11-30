@@ -1,0 +1,119 @@
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  KeyRound,
+  RefreshCw,
+  Server,
+  UserRound,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useConnectionStatus } from "@/hooks/useSystem";
+
+function DetailRow({ icon: DetailIcon, label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-3.5 last:border-0">
+      <div className="flex items-center gap-2.5 text-sm text-slate-500">
+        <DetailIcon size={15} className="text-slate-400" />
+        {label}
+      </div>
+      <span className="max-w-[60%] truncate text-right text-sm font-medium text-slate-700">
+        {value || "—"}
+      </span>
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  const { data, isPending, isError, error, refetch, isFetching } =
+    useConnectionStatus();
+
+  const healthy = data?.connected && data?.authenticated;
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-slate-900">Settings</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Check the dashboard’s connection and authentication with ERPNext.
+        </p>
+      </div>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                "flex h-11 w-11 items-center justify-center rounded-xl",
+                isError
+                  ? "bg-rose-50"
+                  : healthy
+                    ? "bg-emerald-50"
+                    : "bg-amber-50"
+              )}
+            >
+              {isError ? (
+                <AlertTriangle size={20} className="text-rose-500" />
+              ) : healthy ? (
+                <CheckCircle2 size={20} className="text-emerald-500" />
+              ) : (
+                <Server size={20} className="text-amber-500" />
+              )}
+            </div>
+            <div>
+              <h2 className="font-display text-base font-semibold text-slate-800">
+                ERPNext Connection
+              </h2>
+              <p className="text-xs text-slate-400">
+                {isPending
+                  ? "Checking connection…"
+                  : isError
+                    ? "ERPNext could not be reached"
+                    : healthy
+                      ? "Connected and authenticated"
+                      : "Connected as Guest — authentication required"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RefreshCw size={13} className={isFetching ? "animate-spin" : ""} />
+            Test connection
+          </button>
+        </div>
+
+        {isError ? (
+          <div className="m-6 rounded-xl border border-rose-100 bg-rose-50 p-4">
+            <p className="text-sm font-semibold text-rose-700">Connection failed</p>
+            <p className="mt-1 text-xs leading-5 text-rose-600">
+              {error?.message ?? "Check that ERPNext is running and the proxy target is correct."}
+            </p>
+          </div>
+        ) : (
+          <div className="px-6 py-2">
+            <DetailRow icon={Server} label="API address" value={data?.apiBaseUrl} />
+            <DetailRow icon={UserRound} label="Current user" value={data?.user} />
+            <DetailRow icon={KeyRound} label="Authentication" value={data?.authMode} />
+            <DetailRow
+              icon={Activity}
+              label="Response time"
+              value={data ? `${data.latencyMs} ms` : null}
+            />
+          </div>
+        )}
+      </section>
+
+      <aside className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs leading-5 text-indigo-700">
+        Production builds use ERPNext session authentication. API keys in
+        <code className="mx-1 rounded bg-white/70 px-1 py-0.5">VITE_*</code>
+        variables are intentionally ignored outside development because browser
+        bundles cannot safely store secrets.
+      </aside>
+    </div>
+  );
+}

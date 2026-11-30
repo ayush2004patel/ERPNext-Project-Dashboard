@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
@@ -13,6 +13,7 @@ import DashboardPage from "@/features/dashboard/DashboardPage";
 import ProjectsPage from "@/features/projects/ProjectsPage";
 import ProjectBoardPage from "@/features/tasks/ProjectBoardPage";
 import AnalyticsPage from "@/features/analytics/AnalyticsPage";
+import SettingsPage from "@/features/settings/SettingsPage";
 import { NotFoundPage } from "@/pages";
 
 // ─── Route definitions ────────────────────────────────────────────────────────
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
       {
         path: "analytics",
         element: <AnalyticsPage />,
+      },
+      {
+        path: "settings",
+        element: <SettingsPage />,
       },
       {
         // Catch-all 404

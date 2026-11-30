@@ -10,6 +10,7 @@ const client = axios.create({
     Accept: "application/json",
   },
   timeout: 30_000,
+  withCredentials: true,
 });
 
 // ─── Request Interceptor — Inject Auth Token ──────────────────────────────────
@@ -18,7 +19,9 @@ client.interceptors.request.use(
     const apiKey = import.meta.env.VITE_API_KEY;
     const apiSecret = import.meta.env.VITE_API_SECRET;
 
-    if (apiKey && apiSecret) {
+    // Browser-exposed API tokens are permitted only for local development.
+    // Production should authenticate with a same-origin ERPNext session or gateway.
+    if (import.meta.env.DEV && apiKey && apiSecret) {
       config.headers["Authorization"] = `token ${apiKey}:${apiSecret}`;
     }
 

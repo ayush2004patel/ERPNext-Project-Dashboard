@@ -6,3 +6,4 @@ export { default as client } from "./client";
 
 export * from "./endpoints/projects";
 export * from "./endpoints/tasks";
+export * from "./endpoints/system";
