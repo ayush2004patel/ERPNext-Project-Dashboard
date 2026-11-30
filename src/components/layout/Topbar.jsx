@@ -1,13 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { useLocation, useMatches, Link } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
   Search,
-  Bell,
   ChevronRight,
   X,
-  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -116,52 +114,6 @@ function GlobalSearch() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-// ─── UserAvatar ───────────────────────────────────────────────────────────────
-function UserAvatar() {
-  const { data: user, isPending } = useCurrentUser();
-
-  const initials = user?.full_name
-    ? user.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()
-    : "U";
-
-  const avatarUrl = user?.user_image;
-
-  return (
-    <div className="flex items-center gap-3">
-      <button
-        className={cn(
-          "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-          "bg-gradient-to-br from-indigo-400 to-violet-500 text-xs font-semibold text-white",
-          "ring-2 ring-white shadow-sm transition-all duration-150",
-          "hover:ring-indigo-300 focus-visible:outline-none focus-visible:ring-indigo-500"
-        )}
-        aria-label="User menu"
-      >
-        {isPending ? (
-          <Loader2 size={12} className="animate-spin" />
-        ) : avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={user?.full_name}
-            className="h-full w-full rounded-full object-cover"
-          />
-        ) : (
-          <span>{initials}</span>
-        )}
-      </button>
-
-      {user?.full_name && (
-        <div className="hidden flex-col lg:flex">
-          <span className="text-xs font-semibold leading-tight text-slate-700">
-            {user.full_name}
-          </span>
-          <span className="text-[10px] text-slate-400">{user.email}</span>
-        </div>
-      )}
     </div>
   );
 }

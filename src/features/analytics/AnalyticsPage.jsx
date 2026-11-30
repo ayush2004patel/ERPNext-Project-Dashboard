@@ -21,8 +21,6 @@ import TasksPerUserChart  from "./components/TasksPerUserChart";
 import OverdueTasksList   from "./components/OverdueTasksList";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-const today = startOfDay(new Date());
-
 function isOverdue(task) {
   if (!task.exp_end_date) return false;
   if (["Completed", "Cancelled"].includes(task.status)) return false;
@@ -95,8 +93,8 @@ export default function AnalyticsPage() {
   //   isPending: usersLoading,
   // } = useUsers();
 
-  const projects = projectsData?.data ?? [];
-  const tasks    = tasksData?.data    ?? [];
+  const projects = useMemo(() => projectsData?.data ?? [], [projectsData]);
+  const tasks = useMemo(() => tasksData?.data ?? [], [tasksData]);
   // const users    = usersData?.data    ?? [];
 
   // ── Derived metrics ────────────────────────────────────────────────────────
@@ -212,12 +210,11 @@ export default function AnalyticsPage() {
           subtitle="Task ownership per team member and overdue alerts"
         />
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* <TasksPerUserChart
+          <TasksPerUserChart
             tasks={tasks}
-            users={users}
-            loading={tasksLoading || usersLoading}
+            loading={tasksLoading}
             isError={tasksError}
-          /> */}
+          />
           <OverdueTasksList
             tasks={tasks}
             loading={tasksLoading}

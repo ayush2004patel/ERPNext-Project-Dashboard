@@ -11,8 +11,7 @@ import {
   Cell,
 } from "recharts";
 import { motion } from "framer-motion";
-// import { Users } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Users } from "lucide-react";
 
 // ─── Palette — cycle through these for each user ──────────────────────────────
 const BAR_COLORS = [
@@ -62,7 +61,7 @@ function CustomTooltip({ active, payload }) {
  */
 export default function TasksPerUserChart({
   tasks   = [],
-  // users   = [],
+  users   = [],
   loading = false,
   isError = false,
 }) {

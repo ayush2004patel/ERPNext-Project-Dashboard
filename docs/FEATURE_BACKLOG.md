@@ -6,10 +6,10 @@ This backlog is intentionally more detailed than the roadmap. Update status and 
 
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
-| FND-01 | Reliable ERPNext connection configuration | Critical | Planned |
+| FND-01 | Reliable ERPNext connection configuration | Critical | In progress |
 | FND-02 | Secure authentication model | Critical | Planned |
-| FND-03 | Global error boundary and diagnostics | High | Planned |
-| FND-04 | Lint, build, and automated test baseline | High | Planned |
+| FND-03 | Global error boundary and diagnostics | High | In progress |
+| FND-04 | Lint, build, and automated test baseline | High | In progress |
 | FND-05 | Toast/notification feedback system | High | Planned |
 
 ### FND-01 — Reliable ERPNext connection configuration
@@ -84,7 +84,7 @@ Acceptance criteria:
 
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
-| ANL-01 | Repair current analytics page | Critical | Planned |
+| ANL-01 | Repair current analytics page | Critical | Done |
 | ANL-02 | Shared date/project/team filters | High | Planned |
 | ANL-03 | Workload and capacity | Medium | Planned |
 | ANL-04 | Progress and overdue trends | Medium | Planned |
@@ -120,4 +120,3 @@ Acceptance criteria:
 5. Add task filters and table view.
 
 This order produces a reliable, usable core before calendar, Gantt, collaboration, and advanced reporting increase complexity.
-

@@ -62,8 +62,8 @@ export default function DashboardPage() {
     isError:   tasksError,
   } = useTasks({ limit: 500 });
 
-  const projects = projectsData?.data ?? [];
-  const tasks    = tasksData?.data    ?? [];
+  const projects = useMemo(() => projectsData?.data ?? [], [projectsData]);
+  const tasks = useMemo(() => tasksData?.data ?? [], [tasksData]);
 
   // ── Derived stats ──────────────────────────────────────────────────────────
   const stats = useMemo(() => ({
@@ -74,8 +74,6 @@ export default function DashboardPage() {
   }), [projects, tasks]);
 
   const anyLoading = projectsLoading || tasksLoading;
-  const anyError   = projectsError   || tasksError;
-
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div className="flex flex-col gap-8">

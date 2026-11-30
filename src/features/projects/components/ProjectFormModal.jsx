@@ -88,7 +88,15 @@ function validate(form) {
 export default function ProjectFormModal({ open, onClose, project }) {
   const isEdit = Boolean(project);
 
-  const [form,   setForm]   = useState(EMPTY);
+  const [form, setForm] = useState(() =>
+    isEdit
+      ? {
+          project_name: project.project_name ?? "",
+          status: project.status ?? "Open",
+          expected_end_date: project.expected_end_date ?? "",
+        }
+      : EMPTY
+  );
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
 
@@ -103,23 +111,6 @@ export default function ProjectFormModal({ open, onClose, project }) {
   });
 
   const isPending = creating || updating;
-
-  // Seed form when editing
-  useEffect(() => {
-    if (open) {
-      setServerError("");
-      setErrors({});
-      setForm(
-        isEdit
-          ? {
-              project_name:      project.project_name ?? "",
-              status:            project.status       ?? "Open",
-              expected_end_date: project.expected_end_date ?? "",
-            }
-          : EMPTY
-      );
-    }
-  }, [open, project, isEdit]);
 
   // Close on Escape
   useEffect(() => {

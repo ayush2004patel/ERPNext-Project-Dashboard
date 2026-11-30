@@ -14,24 +14,15 @@ import { AnimatePresence } from "framer-motion";
 import { useUpdateTaskStatus } from "@/hooks/useTasks";
 import KanbanColumn from "./components/KanbanColumn";
 import TaskCard     from "./components/TaskCard";
-
-// ─── Column definitions ───────────────────────────────────────────────────────
-export const COLUMNS = [
-  { id: "Open",           title: "Open"           },
-  { id: "Working",        title: "Working"        },
-  { id: "Pending Review", title: "Pending Review" },
-  { id: "Completed",      title: "Completed"      },
-];
-
-const COLUMN_IDS = COLUMNS.map((c) => c.id);
+import { TASK_COLUMNS, TASK_COLUMN_IDS } from "./taskColumns";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getTaskColumn(task) {
-  return COLUMN_IDS.includes(task.status) ? task.status : "Open";
+  return TASK_COLUMN_IDS.includes(task.status) ? task.status : "Open";
 }
 
 function groupByStatus(tasks) {
-  const grouped = Object.fromEntries(COLUMN_IDS.map((id) => [id, []]));
+  const grouped = Object.fromEntries(TASK_COLUMN_IDS.map((id) => [id, []]));
   for (const task of tasks) {
     const col = getTaskColumn(task);
     grouped[col].push(task);
@@ -81,7 +72,7 @@ export default function KanbanBoard({ tasks = [] }) {
   // Returns the column id that owns a given draggable id (task name or column id)
   const findContainer = useCallback(
     (id) => {
-      if (COLUMN_IDS.includes(id)) return id;
+      if (TASK_COLUMN_IDS.includes(id)) return id;
       const task = displayTasks.find((t) => t.name === id);
       return task ? getTaskColumn(task) : null;
     },
@@ -180,7 +171,7 @@ export default function KanbanBoard({ tasks = [] }) {
     >
       {/* ── Scrollable column track ── */}
       <div className="flex gap-4 overflow-x-auto pb-4 pt-1">
-        {COLUMNS.map((col, i) => (
+        {TASK_COLUMNS.map((col, i) => (
           <KanbanColumn
             key={col.id}
             id={col.id}

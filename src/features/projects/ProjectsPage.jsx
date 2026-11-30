@@ -172,7 +172,7 @@ export default function ProjectsPage() {
     onSuccess: () => setDeleteTarget(null),
   });
 
-  const allProjects = projectsData?.data ?? [];
+  const allProjects = useMemo(() => projectsData?.data ?? [], [projectsData]);
 
   // ── Client-side filtering ──────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -345,11 +345,13 @@ export default function ProjectsPage() {
       </div>
 
       {/* ── Create / Edit modal ── */}
-      <ProjectFormModal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        project={editProject}
-      />
+      {modalOpen && (
+        <ProjectFormModal
+          open
+          onClose={handleCloseModal}
+          project={editProject}
+        />
+      )}
 
       {/* ── Delete confirm modal ── */}
       <DeleteConfirmModal

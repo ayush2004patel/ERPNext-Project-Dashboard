@@ -5,11 +5,11 @@
 import { Link } from "react-router-dom";
 import { LayoutDashboard, FolderKanban, BarChart3, AlertCircle } from "lucide-react";
 
-function PlaceholderPage({ icon: Icon, title, description, children }) {
+function PlaceholderPage({ icon: PlaceholderIcon, title, description, children }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 py-20 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 ring-1 ring-indigo-500/20">
-        <Icon size={28} className="text-indigo-400" />
+        <PlaceholderIcon size={28} className="text-indigo-400" />
       </div>
       <div>
         <h1 className="font-display text-2xl font-semibold text-slate-800">{title}</h1>

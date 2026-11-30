@@ -11,7 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
 import { useTasks }    from "@/hooks/useTasks";
-import KanbanBoard, { COLUMNS } from "./KanbanBoard";
+import KanbanBoard from "./KanbanBoard";
+import { TASK_COLUMNS } from "./taskColumns";
 
 // ─── Stat pill ────────────────────────────────────────────────────────────────
 function StatPill({ label, value, color }) {
@@ -28,7 +29,7 @@ function StatPill({ label, value, color }) {
 function BoardSkeleton() {
   return (
     <div className="flex gap-4 overflow-x-hidden pb-4 pt-1">
-      {COLUMNS.map((col) => (
+      {TASK_COLUMNS.map((col) => (
         <div
           key={col.id}
           className="flex w-72 shrink-0 flex-col gap-2.5 rounded-xl bg-slate-50 p-2.5 ring-1 ring-slate-200/60 xl:w-80"
@@ -81,7 +82,7 @@ export default function ProjectBoardPage() {
   const tasks = tasksData?.data ?? [];
 
   // ── Stats ──────────────────────────────────────────────────────────────────
-  const stats = COLUMNS.map((col) => ({
+  const stats = TASK_COLUMNS.map((col) => ({
     ...col,
     count: tasks.filter((t) => t.status === col.id).length,
   }));

@@ -8,7 +8,6 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_CONFIG = [

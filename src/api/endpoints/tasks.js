@@ -12,7 +12,8 @@ const TASK_FIELDS = [
   "progress",
   "creation",
   "modified",
-  "owner"
+  "owner",
+  "_assign",
 ].join(",");
 
 // ─── getTasks ─────────────────────────────────────────────────────────────────
@@ -44,7 +45,7 @@ export async function getTasks({
 
   if (projectId)  filters.push(["project",     "=",    projectId]);
   if (status)     filters.push(["status",      "=",    status]);
-  if (assignedTo) filters.push(["assigned_to", "=",    assignedTo]);
+  if (assignedTo) filters.push(["_assign", "like", `%${assignedTo}%`]);
   if (priority)   filters.push(["priority",    "=",    priority]);
   if (search)     filters.push(["subject",     "like", `%${search}%`]);
 

@@ -6,14 +6,14 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 **Goal:** make the existing application reliable enough to extend.
 
-- [ ] Fix page-breaking Analytics errors.
-- [ ] Resolve ESLint errors and warnings.
-- [ ] Standardize API base URL and local proxy behavior.
+- [x] Fix page-breaking Analytics errors.
+- [x] Resolve ESLint errors and warnings.
+- [x] Standardize API base URL and local proxy behavior.
 - [ ] Choose and document the authentication approach.
-- [ ] Add missing task assignment fields and adapters.
-- [ ] Add application error boundary and useful connection errors.
-- [ ] Remove unused starter code and dead imports.
-- [ ] Add `.env.example` without secrets.
+- [x] Add missing task assignment fields and basic parsing.
+- [x] Add an application error boundary; connection diagnostics remain planned.
+- [ ] Remove unused starter and placeholder code. Dead imports are removed.
+- [x] Add `.env.example` without secrets.
 - [ ] Add basic unit-test infrastructure.
 
 **Exit criteria:** dashboard, projects, project board, and analytics render without runtime errors; lint and build pass.
@@ -80,4 +80,3 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [ ] User and administrator documentation.
 
 **Exit criteria:** application is secure, observable, tested, documented, and ready for real users.
-

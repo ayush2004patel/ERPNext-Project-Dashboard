@@ -2,7 +2,9 @@ import axios from "axios";
 
 // ─── Axios Instance ────────────────────────────────────────────────────────────
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
+  // Keep development requests same-origin so Vite can proxy `/api` to ERPNext.
+  // A production deployment may provide a same-origin gateway or an explicit URL.
+  baseURL: import.meta.env.VITE_API_BASE_URL || "",
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
