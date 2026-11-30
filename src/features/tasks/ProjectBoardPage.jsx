@@ -28,6 +28,7 @@ import { TASK_COLUMNS } from "./taskColumns";
 import TaskFormModal from "./components/TaskFormModal";
 import TaskTable from "./components/TaskTable";
 import ProjectOverview from "./components/ProjectOverview";
+import TaskCalendar from "./components/TaskCalendar";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
   if (!task) return null;
@@ -82,7 +83,7 @@ const WORKSPACE_TABS = [
   { label: "Overview", icon: LayoutDashboard, view: "overview" },
   { label: "Board", icon: KanbanSquare, view: "board" },
   { label: "Tasks", icon: ListTodo, view: "table" },
-  { label: "Timeline", icon: CalendarRange, disabled: true },
+  { label: "Calendar", icon: CalendarRange, view: "calendar" },
   { label: "Team", icon: Users, disabled: true },
 ];
 
@@ -256,7 +257,7 @@ export default function ProjectBoardPage() {
             <p className="mt-1 text-xs text-slate-400">
               {tasksLoading
                 ? "Loading tasks…"
-                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${viewMode === "board" ? "Kanban board" : "Table view"}`
+                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${{ board: "Kanban board", table: "Table view", overview: "Project overview", calendar: "Calendar view" }[viewMode]}`
               }
             </p>
             </div>
@@ -299,7 +300,7 @@ export default function ProjectBoardPage() {
       </div>
 
       {/* ── Column stats pills ── */}
-      {viewMode !== "overview" && !tasksLoading && tasks.length > 0 && (
+      {["board", "table"].includes(viewMode) && !tasksLoading && tasks.length > 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -317,7 +318,7 @@ export default function ProjectBoardPage() {
         </motion.div>
       )}
 
-      {viewMode !== "overview" && <div className="surface-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+      {["board", "table"].includes(viewMode) && <div className="surface-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -375,6 +376,8 @@ export default function ProjectBoardPage() {
             onEditTask={openEditTask}
             onOpenTasks={() => setViewMode("table")}
           />
+        ) : viewMode === "calendar" ? (
+          <TaskCalendar tasks={tasks} onEditTask={openEditTask} />
         ) : (
           filteredTasks.length === 0 && hasFilters ? (
             <div className="surface-card flex min-h-64 flex-col items-center justify-center p-8 text-center">
