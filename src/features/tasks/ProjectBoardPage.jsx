@@ -27,6 +27,7 @@ import KanbanBoard from "./KanbanBoard";
 import { TASK_COLUMNS } from "./taskColumns";
 import TaskFormModal from "./components/TaskFormModal";
 import TaskTable from "./components/TaskTable";
+import ProjectOverview from "./components/ProjectOverview";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
   if (!task) return null;
@@ -78,7 +79,7 @@ function StatPill({ label, value, color }) {
 }
 
 const WORKSPACE_TABS = [
-  { label: "Overview", icon: LayoutDashboard, disabled: true },
+  { label: "Overview", icon: LayoutDashboard, view: "overview" },
   { label: "Board", icon: KanbanSquare, view: "board" },
   { label: "Tasks", icon: ListTodo, view: "table" },
   { label: "Timeline", icon: CalendarRange, disabled: true },
@@ -298,7 +299,7 @@ export default function ProjectBoardPage() {
       </div>
 
       {/* ── Column stats pills ── */}
-      {!tasksLoading && tasks.length > 0 && (
+      {viewMode !== "overview" && !tasksLoading && tasks.length > 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -316,7 +317,7 @@ export default function ProjectBoardPage() {
         </motion.div>
       )}
 
-      <div className="surface-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+      {viewMode !== "overview" && <div className="surface-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
           <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -341,7 +342,7 @@ export default function ProjectBoardPage() {
           </button>
         )}
         {!tasksLoading && <span className="whitespace-nowrap px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">{filteredTasks.length} of {tasks.length} tasks</span>}
-      </div>
+      </div>}
 
       {/* ── Error state ── */}
       {tasksError && (
@@ -366,6 +367,14 @@ export default function ProjectBoardPage() {
       <div className="min-h-0 flex-1">
         {tasksLoading ? (
           <BoardSkeleton />
+        ) : viewMode === "overview" ? (
+          <ProjectOverview
+            project={project}
+            tasks={tasks}
+            onCreateTask={openCreateTask}
+            onEditTask={openEditTask}
+            onOpenTasks={() => setViewMode("table")}
+          />
         ) : (
           filteredTasks.length === 0 && hasFilters ? (
             <div className="surface-card flex min-h-64 flex-col items-center justify-center p-8 text-center">

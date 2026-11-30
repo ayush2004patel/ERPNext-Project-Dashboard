@@ -33,7 +33,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Redesign Analytics with shared project, status, and time-range filters.
 - [ ] Continue page-specific redesigns as each Phase 1 workflow is implemented.
 
-- [ ] Add project detail/overview workspace.
+- [x] Add project detail/overview workspace.
 - [x] Add task create and edit drawer/modal.
 - [x] Add task delete with confirmation.
 - [ ] Add assignee, priority, progress, dates, description, and parent task fields.
