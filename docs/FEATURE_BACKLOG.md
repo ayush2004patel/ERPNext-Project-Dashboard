@@ -85,7 +85,7 @@ Acceptance criteria:
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
 | ANL-01 | Repair current analytics page | Critical | Done |
-| ANL-02 | Shared date/project/team filters | High | Planned |
+| ANL-02 | Shared date/project/team filters | High | In progress |
 | ANL-03 | Workload and capacity | Medium | Planned |
 | ANL-04 | Progress and overdue trends | Medium | Planned |
 | ANL-05 | Cost, budget, and time reports | Medium | Planned |

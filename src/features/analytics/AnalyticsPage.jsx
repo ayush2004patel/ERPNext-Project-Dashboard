@@ -1,228 +1,143 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  TrendingUp,
-  FolderKanban,
-  CheckCircle2,
+  Activity,
   AlertTriangle,
   BarChart3,
+  CalendarRange,
+  CheckCircle2,
+  ChevronDown,
+  FolderKanban,
+  RotateCcw,
+  Sparkles,
+  TrendingUp,
 } from "lucide-react";
-import { isPast, parseISO, startOfDay } from "date-fns";
-
+import { isAfter, isPast, parseISO, startOfDay, subDays } from "date-fns";
 import { useProjects } from "@/hooks/useProjects";
-import { useTasks }    from "@/hooks/useTasks";
-
-// Reuse dashboard charts
-import TasksByStatusChart   from "@/features/dashboard/components/TasksByStatusChart";
+import { useTasks } from "@/hooks/useTasks";
+import TasksByStatusChart from "@/features/dashboard/components/TasksByStatusChart";
 import ProjectProgressChart from "@/features/dashboard/components/ProjectProgressChart";
+import TasksPerUserChart from "./components/TasksPerUserChart";
+import OverdueTasksList from "./components/OverdueTasksList";
 
-// New analytics-specific components
-import TasksPerUserChart  from "./components/TasksPerUserChart";
-import OverdueTasksList   from "./components/OverdueTasksList";
+const STATUS_OPTIONS = ["Open", "Working", "Pending Review", "Completed", "Cancelled"];
+const RANGE_OPTIONS = [
+  { value: "all", label: "All time" },
+  { value: "30", label: "Last 30 days" },
+  { value: "90", label: "Last 90 days" },
+];
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 function isOverdue(task) {
-  if (!task.exp_end_date) return false;
-  if (["Completed", "Cancelled"].includes(task.status)) return false;
+  if (!task.exp_end_date || ["Completed", "Cancelled"].includes(task.status)) return false;
   try { return isPast(startOfDay(parseISO(task.exp_end_date))); }
   catch { return false; }
 }
 
-// ─── SummaryCard ──────────────────────────────────────────────────────────────
-function SummaryCard({ icon: Icon, label, value, sub, iconBg, iconColor, index }) {
+function SummaryCard({ icon: SummaryIcon, label, value, helper, tone, index }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: index * 0.06 }}
-      className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-    >
-      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>
-        <Icon size={19} className={iconColor} />
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="mt-0.5 font-display text-2xl font-bold leading-none text-slate-900">{value ?? "—"}</p>
-        {sub && <p className="mt-1 text-[11px] text-slate-400">{sub}</p>}
-      </div>
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }} className="surface-card-hover flex items-center gap-4 p-5">
+      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}><SummaryIcon size={18} /></div>
+      <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p><p className="mt-1 font-display text-2xl font-bold tracking-[-0.04em] text-slate-950">{value}</p><p className="mt-0.5 truncate text-[10px] text-slate-400">{helper}</p></div>
     </motion.div>
   );
 }
 
-// ─── SummaryCard skeleton ──────────────────────────────────────────────────────
-function SummaryCardSkeleton() {
+function FilterSelect({ icon: FilterIcon, value, onChange, children, label }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="h-11 w-11 animate-pulse rounded-xl bg-slate-100" />
-      <div className="flex-1 space-y-2">
-        <div className="h-3 w-20 animate-pulse rounded-full bg-slate-100" />
-        <div className="h-7 w-12 animate-pulse rounded-lg bg-slate-200" />
-        <div className="h-2.5 w-28 animate-pulse rounded-full bg-slate-100" />
-      </div>
-    </div>
+    <label className="relative min-w-44 flex-1 lg:max-w-60">
+      <span className="sr-only">{label}</span>
+      <FilterIcon size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      <select value={value} onChange={onChange} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 pl-9 pr-8 text-sm font-medium text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20">{children}</select>
+      <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+    </label>
   );
 }
 
-// ─── Section header ────────────────────────────────────────────────────────────
-function SectionHeader({ title, subtitle }) {
-  return (
-    <div>
-      <h2 className="font-display text-base font-semibold text-slate-800">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
-    </div>
-  );
+function SectionHeader({ eyebrow, title, subtitle }) {
+  return <div><p className="eyebrow">{eyebrow}</p><h2 className="mt-1 font-display text-lg font-bold tracking-tight text-slate-900">{title}</h2><p className="mt-1 text-xs text-slate-400">{subtitle}</p></div>;
 }
 
-// ─── AnalyticsPage ────────────────────────────────────────────────────────────
 export default function AnalyticsPage() {
-  // ── Data fetching ──────────────────────────────────────────────────────────
-  const {
-    data:      projectsData,
-    isPending: projectsLoading,
-    isError:   projectsError,
-  } = useProjects({ limit: 200 });
+  const [projectFilter, setProjectFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [rangeFilter, setRangeFilter] = useState("all");
+  const projectsQuery = useProjects({ limit: 200 });
+  const tasksQuery = useTasks({ limit: 500 });
+  const projects = useMemo(() => projectsQuery.data?.data ?? [], [projectsQuery.data]);
+  const tasks = useMemo(() => tasksQuery.data?.data ?? [], [tasksQuery.data]);
 
-  const {
-    data:      tasksData,
-    isPending: tasksLoading,
-    isError:   tasksError,
-  } = useTasks({ limit: 500 });
+  const filteredTasks = useMemo(() => {
+    const cutoff = rangeFilter === "all" ? null : subDays(new Date(), Number(rangeFilter));
+    return tasks.filter((task) => {
+      if (projectFilter && task.project !== projectFilter) return false;
+      if (statusFilter && task.status !== statusFilter) return false;
+      if (cutoff) {
+        const dateValue = task.modified || task.creation;
+        if (!dateValue) return false;
+        try { if (!isAfter(parseISO(dateValue), cutoff)) return false; }
+        catch { return false; }
+      }
+      return true;
+    });
+  }, [tasks, projectFilter, statusFilter, rangeFilter]);
 
-  // const {
-  //   data:      usersData,
-  //   isPending: usersLoading,
-  // } = useUsers();
+  const filteredProjects = useMemo(
+    () => projectFilter ? projects.filter((project) => project.name === projectFilter) : projects,
+    [projects, projectFilter]
+  );
 
-  const projects = useMemo(() => projectsData?.data ?? [], [projectsData]);
-  const tasks = useMemo(() => tasksData?.data ?? [], [tasksData]);
-  // const users    = usersData?.data    ?? [];
-
-  // ── Derived metrics ────────────────────────────────────────────────────────
   const metrics = useMemo(() => {
-    const completed  = tasks.filter((t) => t.status === "Completed").length;
-    const overdue    = tasks.filter(isOverdue).length;
-    const inProgress = tasks.filter((t) => t.status === "Working").length;
-    const compRate   = tasks.length > 0
-      ? Math.round((completed / tasks.length) * 100)
+    const completed = filteredTasks.filter((task) => task.status === "Completed").length;
+    const overdue = filteredTasks.filter(isOverdue).length;
+    const working = filteredTasks.filter((task) => task.status === "Working").length;
+    const rate = filteredTasks.length ? Math.round((completed / filteredTasks.length) * 100) : 0;
+    const avgProgress = filteredProjects.length
+      ? Math.round(filteredProjects.reduce((sum, project) => sum + (project.percent_complete ?? 0), 0) / filteredProjects.length)
       : 0;
-    const avgProgress = projects.length > 0
-      ? Math.round(
-          projects.reduce((s, p) => s + (p.percent_complete ?? 0), 0) / projects.length
-        )
-      : 0;
-    return { completed, overdue, inProgress, compRate, avgProgress };
-  }, [tasks, projects]);
+    return { completed, overdue, working, rate, avgProgress };
+  }, [filteredTasks, filteredProjects]);
 
-  const anyLoading = tasksLoading || projectsLoading;
+  const hasFilters = Boolean(projectFilter || statusFilter || rangeFilter !== "all");
+  const anyLoading = projectsQuery.isPending || tasksQuery.isPending;
+  const resetFilters = () => { setProjectFilter(""); setStatusFilter(""); setRangeFilter("all"); };
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 pb-8">
+      <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div><p className="eyebrow">Intelligence</p><h1 className="page-title mt-1">Analytics</h1><p className="mt-1 text-sm text-slate-500">Turn live ERPNext delivery data into clear portfolio decisions.</p></div>
+        <div className="flex items-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-700 ring-1 ring-indigo-100"><BarChart3 size={18} /><div><p className="text-xs font-bold">Live portfolio view</p><p className="text-[10px] text-indigo-500">{filteredTasks.length} tasks in current analysis</p></div></div>
+      </header>
 
-      {/* ── Page heading ── */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">Analytics</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Insights across all ERPNext projects and tasks.
-          </p>
-        </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
-          <BarChart3 size={18} className="text-indigo-500" />
-        </div>
-      </div>
+      <section className="surface-card flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
+        <div className="flex items-center gap-2 px-2 text-xs font-bold text-slate-500"><Sparkles size={14} className="text-indigo-500" />Filter insights</div>
+        <FilterSelect icon={FolderKanban} label="Project" value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)}><option value="">All projects</option>{projects.map((project) => <option key={project.name} value={project.name}>{project.project_name || project.name}</option>)}</FilterSelect>
+        <FilterSelect icon={Activity} label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All statuses</option>{STATUS_OPTIONS.map((status) => <option key={status}>{status}</option>)}</FilterSelect>
+        <FilterSelect icon={CalendarRange} label="Time range" value={rangeFilter} onChange={(event) => setRangeFilter(event.target.value)}>{RANGE_OPTIONS.map((range) => <option key={range.value} value={range.value}>{range.label}</option>)}</FilterSelect>
+        {hasFilters && <button type="button" onClick={resetFilters} className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50"><RotateCcw size={13} />Reset</button>}
+      </section>
 
-      {/* ── Summary strip ── */}
       <section>
-        <SectionHeader
-          title="Summary"
-          subtitle="High-level metrics across the full dataset"
-        />
+        <SectionHeader eyebrow="Portfolio pulse" title="Delivery snapshot" subtitle={hasFilters ? "Metrics reflect your active filters" : "High-level health across the complete portfolio"} />
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {anyLoading ? (
-            Array.from({ length: 4 }).map((_, i) => <SummaryCardSkeleton key={i} />)
-          ) : (
-            <>
-              <SummaryCard
-                index={0}
-                icon={FolderKanban}
-                label="Total Projects"
-                value={projects.length}
-                sub={`Avg ${metrics.avgProgress}% complete`}
-                iconBg="bg-indigo-50"
-                iconColor="text-indigo-500"
-              />
-              <SummaryCard
-                index={1}
-                icon={TrendingUp}
-                label="In Progress"
-                value={metrics.inProgress}
-                sub="Tasks with status Working"
-                iconBg="bg-amber-50"
-                iconColor="text-amber-500"
-              />
-              <SummaryCard
-                index={2}
-                icon={CheckCircle2}
-                label="Completion Rate"
-                value={`${metrics.compRate}%`}
-                sub={`${metrics.completed} of ${tasks.length} tasks done`}
-                iconBg="bg-emerald-50"
-                iconColor="text-emerald-500"
-              />
-              <SummaryCard
-                index={3}
-                icon={AlertTriangle}
-                label="Overdue Tasks"
-                value={metrics.overdue}
-                sub={metrics.overdue === 0 ? "All on track" : "Needs attention"}
-                iconBg={metrics.overdue > 0 ? "bg-rose-50"   : "bg-slate-50"}
-                iconColor={metrics.overdue > 0 ? "text-rose-500" : "text-slate-400"}
-              />
-            </>
-          )}
+          {anyLoading ? Array.from({ length: 4 }).map((_, index) => <div key={index} className="surface-card h-24 animate-pulse bg-slate-100" />) : <>
+            <SummaryCard index={0} icon={FolderKanban} label="Projects in view" value={filteredProjects.length} helper={`${metrics.avgProgress}% average completion`} tone="bg-indigo-50 text-indigo-600" />
+            <SummaryCard index={1} icon={TrendingUp} label="In progress" value={metrics.working} helper="Tasks actively being worked" tone="bg-amber-50 text-amber-600" />
+            <SummaryCard index={2} icon={CheckCircle2} label="Completion rate" value={`${metrics.rate}%`} helper={`${metrics.completed} tasks completed`} tone="bg-emerald-50 text-emerald-600" />
+            <SummaryCard index={3} icon={AlertTriangle} label="At risk" value={metrics.overdue} helper={metrics.overdue ? "Overdue tasks need attention" : "No overdue work in view"} tone={metrics.overdue ? "bg-rose-50 text-rose-600" : "bg-slate-100 text-slate-500"} />
+          </>}
         </div>
       </section>
 
-      {/* ── Row 1: Status + Project Progress ── */}
-      <section>
-        <SectionHeader
-          title="Distribution"
-          subtitle="Task status breakdown and per-project completion"
-        />
-        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <TasksByStatusChart
-            tasks={tasks}
-            loading={tasksLoading}
-            isError={tasksError}
-          />
-          <ProjectProgressChart
-            projects={projects}
-            loading={projectsLoading}
-            isError={projectsError}
-          />
-        </div>
-      </section>
+      {!anyLoading && (
+        <section className={`flex items-start gap-3 rounded-2xl border p-4 ${metrics.overdue ? "border-amber-100 bg-amber-50/70" : "border-emerald-100 bg-emerald-50/70"}`}>
+          <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${metrics.overdue ? "bg-amber-100 text-amber-600" : "bg-emerald-100 text-emerald-600"}`}>{metrics.overdue ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}</div>
+          <div><p className="text-sm font-bold text-slate-800">{metrics.overdue ? `${metrics.overdue} overdue task${metrics.overdue === 1 ? "" : "s"} in this view` : "This portfolio view is on track"}</p><p className="mt-0.5 text-xs leading-5 text-slate-500">{metrics.overdue ? "Review the health panel below and prioritize the oldest deadlines first." : `Completion is ${metrics.rate}% with no overdue tasks under the current filters.`}</p></div>
+        </section>
+      )}
 
-      {/* ── Row 2: Per-user + Overdue ── */}
-      <section>
-        <SectionHeader
-          title="Team & Health"
-          subtitle="Task ownership per team member and overdue alerts"
-        />
-        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <TasksPerUserChart
-            tasks={tasks}
-            loading={tasksLoading}
-            isError={tasksError}
-          />
-          <OverdueTasksList
-            tasks={tasks}
-            loading={tasksLoading}
-            isError={tasksError}
-          />
-        </div>
-      </section>
+      <section><SectionHeader eyebrow="Distribution" title="Work and progress" subtitle="Task status composition and completion by project" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-[0.85fr_1.15fr]"><TasksByStatusChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><ProjectProgressChart projects={filteredProjects} loading={projectsQuery.isPending} isError={projectsQuery.isError} /></div></section>
 
+      <section><SectionHeader eyebrow="Team health" title="Ownership and delivery risk" subtitle="Assignment distribution and deadlines requiring attention" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-2"><TasksPerUserChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><OverdueTasksList tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /></div></section>
     </div>
   );
 }
