@@ -57,7 +57,7 @@ Acceptance criteria:
 | TSK-03 | Assignment and “My Tasks” | Critical | Done |
 | TSK-04 | Search, filters, and saved views | High | In progress |
 | TSK-05 | Table/list view | High | Done |
-| TSK-06 | Calendar and Gantt views | Medium | In progress |
+| TSK-06 | Calendar and Gantt views | Medium | Done |
 | TSK-07 | Dependencies and subtasks | Medium | Planned |
 | TSK-08 | Comments, attachments, and time entries | Medium | Planned |
 

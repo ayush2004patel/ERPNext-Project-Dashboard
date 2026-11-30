@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   ListTodo,
   CalendarRange,
+  ChartNoAxesGantt,
   Users,
   Search,
   SlidersHorizontal,
@@ -29,6 +30,7 @@ import TaskFormModal from "./components/TaskFormModal";
 import TaskTable from "./components/TaskTable";
 import ProjectOverview from "./components/ProjectOverview";
 import TaskCalendar from "./components/TaskCalendar";
+import TaskTimeline from "./components/TaskTimeline";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
   if (!task) return null;
@@ -84,6 +86,7 @@ const WORKSPACE_TABS = [
   { label: "Board", icon: KanbanSquare, view: "board" },
   { label: "Tasks", icon: ListTodo, view: "table" },
   { label: "Calendar", icon: CalendarRange, view: "calendar" },
+  { label: "Timeline", icon: ChartNoAxesGantt, view: "timeline" },
   { label: "Team", icon: Users, disabled: true },
 ];
 
@@ -257,7 +260,7 @@ export default function ProjectBoardPage() {
             <p className="mt-1 text-xs text-slate-400">
               {tasksLoading
                 ? "Loading tasks…"
-                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${{ board: "Kanban board", table: "Table view", overview: "Project overview", calendar: "Calendar view" }[viewMode]}`
+                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${{ board: "Kanban board", table: "Table view", overview: "Project overview", calendar: "Calendar view", timeline: "Timeline view" }[viewMode]}`
               }
             </p>
             </div>
@@ -378,6 +381,8 @@ export default function ProjectBoardPage() {
           />
         ) : viewMode === "calendar" ? (
           <TaskCalendar tasks={tasks} onEditTask={openEditTask} />
+        ) : viewMode === "timeline" ? (
+          <TaskTimeline tasks={tasks} onEditTask={openEditTask} />
         ) : (
           filteredTasks.length === 0 && hasFilters ? (
             <div className="surface-card flex min-h-64 flex-col items-center justify-center p-8 text-center">
