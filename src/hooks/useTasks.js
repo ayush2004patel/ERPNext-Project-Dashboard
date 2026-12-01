@@ -7,6 +7,8 @@ import {
   updateTaskStatus,
   deleteTask,
   updateTaskAssignees,
+  getTaskActivity,
+  addTaskComment,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -16,6 +18,7 @@ export const taskKeys = {
   list:      (filters)   => ["tasks", "list", filters],
   byProject: (projectId) => ["tasks", "list", { projectId }],
   detail:    (taskId)    => ["tasks", "detail", taskId],
+  activity:  (taskId)    => ["tasks", "activity", taskId],
 };
 
 // ─── useTasks ─────────────────────────────────────────────────────────────────
@@ -174,6 +177,26 @@ export function useUpdateTaskAssignees(mutationOptions = {}) {
       queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
       queryClient.invalidateQueries({ queryKey: taskKeys.detail(taskId) });
     },
+    ...mutationOptions,
+  });
+}
+
+export function useTaskActivity(taskId, queryOptions = {}) {
+  return useQuery({
+    queryKey: taskKeys.activity(taskId),
+    queryFn: () => getTaskActivity(taskId),
+    enabled: Boolean(taskId),
+    refetchInterval: 10_000,
+    staleTime: 5_000,
+    ...queryOptions,
+  });
+}
+
+export function useAddTaskComment(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ taskId, content }) => addTaskComment(taskId, content),
+    onSuccess: (_, { taskId }) => queryClient.invalidateQueries({ queryKey: taskKeys.activity(taskId) }),
     ...mutationOptions,
   });
 }

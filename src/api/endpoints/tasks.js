@@ -111,6 +111,23 @@ export async function updateTaskAssignees(taskId, currentAssignees, nextAssignee
   return { taskId, assignees: nextAssignees };
 }
 
+export async function getTaskActivity(taskId) {
+  const { data } = await client.get("/api/method/frappe.desk.form.load.get_docinfo", {
+    params: { doctype: "Task", name: taskId },
+  });
+  const info = data.message ?? data;
+  return { comments: info.comments ?? [], communications: info.communications ?? [], versions: info.versions ?? [] };
+}
+
+export async function addTaskComment(taskId, content) {
+  const { data } = await client.post("/api/method/frappe.desk.form.utils.add_comment", {
+    reference_doctype: "Task",
+    reference_name: taskId,
+    content,
+  });
+  return data.message ?? data;
+}
+
 // ─── createTask ───────────────────────────────────────────────────────────────
 /**
  * Create a new task.

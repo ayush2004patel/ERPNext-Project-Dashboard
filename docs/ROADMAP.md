@@ -55,7 +55,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Calendar view.
 - [x] Timeline/Gantt view.
 - [ ] Task dependencies and blocker indicators.
-- [ ] ERPNext comments and activity feed.
+- [x] ERPNext comments and activity feed.
 - [ ] File attachment upload and download.
 - [ ] Time-entry/timesheet integration.
 - [ ] Notification center.
