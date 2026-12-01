@@ -10,6 +10,7 @@ This directory is the shared source of truth for planning and developing the ERP
 - [Operations and diagnostics](./OPERATIONS.md) — request troubleshooting, retry rules, and monitoring guidance.
 - [Backup and recovery](./BACKUP_RECOVERY.md) — ERPNext backup scope, restore order, and verification.
 - [Accessibility audit](./ACCESSIBILITY.md) — implemented support and production verification checklist.
+- [Testing guide](./TESTING.md) — unit and browser testing commands, fixtures, and covered journeys.
 - [Technical architecture](./TECHNICAL_ARCHITECTURE.md) — frontend structure, ERPNext integration, security, and engineering standards.
 - [Delivery roadmap](./ROADMAP.md) — phased implementation plan and priorities.
 - [Feature backlog](./FEATURE_BACKLOG.md) — detailed features with acceptance criteria and status.

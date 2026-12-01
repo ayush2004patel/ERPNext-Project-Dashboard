@@ -85,7 +85,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Route-level code splitting and automated performance budgets.
 - [ ] Accessibility audit and fixes. Focus management, keyboard navigation, reduced motion, contrast preferences, and a production test checklist are complete; assistive-technology verification remains.
 - [x] Responsive/mobile workflow audit for navigation and task list workflows.
-- [ ] End-to-end tests for critical journeys.
+- [x] End-to-end browser tests for routing, mobile navigation, URL-persisted project filters, accessibility preferences, and session recovery.
 - [x] Client API diagnostics, structured errors, retry policy, and production monitoring guidance.
 - [x] Backup/recovery and deployment documentation.
 - [x] User guide and production deployment checklist.

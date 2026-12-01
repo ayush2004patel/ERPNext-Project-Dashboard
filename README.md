@@ -57,6 +57,7 @@ For local development only, `VITE_API_KEY` and `VITE_API_SECRET` can be set in `
 npm run lint
 npm test
 npm run build
+npm run test:e2e
 ```
 
-Both commands should pass before committing changes.
+Run `npx playwright install chromium` once before the browser tests. Use `npm run verify:full` to run the complete local quality gate. See [the testing guide](./docs/TESTING.md) for details.
