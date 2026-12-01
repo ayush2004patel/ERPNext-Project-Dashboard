@@ -6,6 +6,7 @@ import {
   BarChart3,
   Bookmark,
   CalendarRange,
+  ChartSpline,
   CheckCircle2,
   ChevronDown,
   Download,
@@ -18,7 +19,7 @@ import {
   Trash2,
   WalletCards,
 } from "lucide-react";
-import { isAfter, isPast, parseISO, startOfDay, subDays } from "date-fns";
+import { format, isAfter, isPast, isSameMonth, isValid, parseISO, startOfDay, startOfMonth, subDays, subMonths } from "date-fns";
 import { useProjects } from "@/hooks/useProjects";
 import { useTasks } from "@/hooks/useTasks";
 import TasksByStatusChart from "@/features/dashboard/components/TasksByStatusChart";
@@ -146,6 +147,22 @@ export default function AnalyticsPage() {
 
   const costTotals = useMemo(() => costReport.reduce((totals, project) => ({ budget: totals.budget + project.budget, actual: totals.actual + project.actual }), { budget: 0, actual: 0 }), [costReport]);
 
+  const deadlineTrend = useMemo(() => Array.from({ length: 6 }, (_, index) => startOfMonth(subMonths(new Date(), 5 - index))).map((month) => {
+    const dueTasks = filteredTasks.filter((task) => {
+      if (!task.exp_end_date) return false;
+      const dueDate = parseISO(task.exp_end_date);
+      return isValid(dueDate) && isSameMonth(dueDate, month);
+    });
+    return {
+      key: format(month, "yyyy-MM"),
+      label: format(month, "MMM"),
+      total: dueTasks.length,
+      completed: dueTasks.filter((task) => task.status === "Completed").length,
+      overdue: dueTasks.filter(isOverdue).length,
+    };
+  }), [filteredTasks]);
+  const maxDeadlineCount = Math.max(1, ...deadlineTrend.map((month) => Math.max(month.completed, month.overdue)));
+
   const hasFilters = Boolean(projectFilter || statusFilter || priorityFilter || rangeFilter !== "all");
   const anyLoading = projectsQuery.isPending || tasksQuery.isPending;
   const resetFilters = () => { setProjectFilter(""); setStatusFilter(""); setPriorityFilter(""); setRangeFilter("all"); };
@@ -239,6 +256,22 @@ export default function AnalyticsPage() {
       <section><SectionHeader eyebrow="Distribution" title="Work and progress" subtitle="Task status composition and completion by project" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-[0.85fr_1.15fr]"><TasksByStatusChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><ProjectProgressChart projects={filteredProjects} loading={projectsQuery.isPending} isError={projectsQuery.isError} /></div></section>
 
       <section><SectionHeader eyebrow="Team health" title="Ownership and delivery risk" subtitle="Assignment distribution and deadlines requiring attention" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-2"><TasksPerUserChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><OverdueTasksList tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /></div></section>
+
+      <section>
+        <SectionHeader eyebrow="Deadline trend" title="Completion and overdue cohorts" subtitle="Tasks grouped by ERPNext expected end month; this is a current delivery snapshot, not reconstructed status history" />
+        <div className="mt-4 surface-card p-5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs font-bold text-slate-600"><ChartSpline size={15} className="text-indigo-500" /> Last six due-date months</div><div className="flex gap-4 text-[10px] font-semibold text-slate-500"><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-500" /> Completed</span><span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-rose-500" /> Overdue now</span></div></div>
+          <div className="grid min-h-56 grid-cols-6 gap-2 sm:gap-4">
+            {deadlineTrend.map((month) => <div key={month.key} className="flex min-w-0 flex-col items-center justify-end gap-2">
+              <div className="flex h-40 w-full items-end justify-center gap-1 sm:gap-2">
+                <div title={`${month.completed} completed`} className="w-3 rounded-t-md bg-emerald-500/90 sm:w-5" style={{ height: `${Math.max(month.completed ? 8 : 0, (month.completed / maxDeadlineCount) * 100)}%` }} />
+                <div title={`${month.overdue} overdue`} className="w-3 rounded-t-md bg-rose-500/90 sm:w-5" style={{ height: `${Math.max(month.overdue ? 8 : 0, (month.overdue / maxDeadlineCount) * 100)}%` }} />
+              </div>
+              <div className="text-center"><p className="text-[10px] font-bold uppercase text-slate-600">{month.label}</p><p className="mt-0.5 text-[9px] text-slate-400">{month.total} due</p></div>
+            </div>)}
+          </div>
+        </div>
+      </section>
 
       <section>
         <SectionHeader eyebrow="Effort control" title="Planned versus actual time" subtitle="Uses ERPNext Task expected time and actual time values under the active filters" />

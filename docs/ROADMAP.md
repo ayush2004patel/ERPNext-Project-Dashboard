@@ -68,7 +68,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 - [x] Shared analytics filter bar.
 - [x] Workload distribution reporting. Capacity planning remains dependent on ERPNext employee availability data.
-- [ ] Overdue and completion trends.
+- [x] Overdue and completion due-date cohort trends.
 - [x] Planned versus actual task time.
 - [x] Project health scoring with transparent rules.
 - [x] Cost and budget reporting where permitted.
