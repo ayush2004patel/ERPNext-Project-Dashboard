@@ -7,3 +7,9 @@ export const TASK_COLUMNS = [
 ];
 
 export const TASK_COLUMN_IDS = TASK_COLUMNS.map((column) => column.id);
+
+export function buildTaskColumns(statuses = [], tasks = []) {
+  const values = [...statuses, ...tasks.map((task) => task.status)].filter(Boolean);
+  const unique = values.length ? [...new Set(values)] : TASK_COLUMN_IDS;
+  return unique.map((status) => ({ id: status, title: status }));
+}

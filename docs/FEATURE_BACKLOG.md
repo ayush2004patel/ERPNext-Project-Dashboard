@@ -52,7 +52,7 @@ Acceptance criteria:
 
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
-| TSK-01 | Kanban status updates | High | Partially complete |
+| TSK-01 | Kanban status updates | High | Done |
 | TSK-02 | Task create/edit/delete UI | Critical | In progress |
 | TSK-03 | Assignment and “My Tasks” | Critical | Done |
 | TSK-04 | Search, filters, and saved views | High | Done |

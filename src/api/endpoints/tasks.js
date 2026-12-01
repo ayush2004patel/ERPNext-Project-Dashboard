@@ -1,4 +1,5 @@
 import client from "../client";
+import { normalizeTaskMetadata } from "@/lib/taskMetadata";
 
 // ─── ERPNext field list for Task ──────────────────────────────────────────────
 const TASK_FIELDS = [
@@ -82,6 +83,11 @@ export async function getTask(taskId) {
     `/api/resource/Task/${encodeURIComponent(taskId)}`
   );
   return data.data;
+}
+
+export async function getTaskMetadata() {
+  const { data } = await client.get("/api/method/frappe.client.get_meta", { params: { doctype: "Task" } });
+  return normalizeTaskMetadata(data.message ?? data);
 }
 
 export async function assignTask(taskId, user) {

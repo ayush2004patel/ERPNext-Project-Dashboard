@@ -40,7 +40,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Add project-board URL-synced search and priority filters plus saved My Tasks views.
 - [x] Add “My Tasks” page.
 - [x] Add table/list view alongside Kanban.
-- [x] Handle Cancelled status explicitly. Custom status discovery remains planned.
+- [x] Handle Cancelled and discover custom Task statuses and priorities from ERPNext metadata.
 - [x] Add mutation success/error notifications.
 - [x] Respect permissions in available actions.
 

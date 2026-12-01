@@ -23,10 +23,10 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
-import { useDeleteTask, useTasks } from "@/hooks/useTasks";
+import { useDeleteTask, useTaskMetadata, useTasks } from "@/hooks/useTasks";
 import { useToast } from "@/hooks/useToast";
 import KanbanBoard from "./KanbanBoard";
-import { TASK_COLUMNS } from "./taskColumns";
+import { TASK_COLUMNS, buildTaskColumns } from "./taskColumns";
 import TaskFormModal from "./components/TaskFormModal";
 import TaskTable from "./components/TaskTable";
 import ProjectOverview from "./components/ProjectOverview";
@@ -95,10 +95,10 @@ const WORKSPACE_TABS = [
 ];
 
 // ─── Board skeleton ───────────────────────────────────────────────────────────
-function BoardSkeleton() {
+function BoardSkeleton({ columns = TASK_COLUMNS }) {
   return (
     <div className="flex gap-4 overflow-x-hidden pb-4 pt-1">
-      {TASK_COLUMNS.map((col) => (
+      {columns.map((col) => (
         <div
           key={col.id}
           className="flex w-72 shrink-0 flex-col gap-2.5 rounded-xl bg-slate-50 p-2.5 ring-1 ring-slate-200/60 xl:w-80"
@@ -174,6 +174,9 @@ export default function ProjectBoardPage() {
   );
 
   const tasks = useMemo(() => tasksData?.data ?? [], [tasksData]);
+  const metadataQuery = useTaskMetadata();
+  const taskColumns = useMemo(() => buildTaskColumns(metadataQuery.data?.statuses, tasks), [metadataQuery.data?.statuses, tasks]);
+  const priorities = metadataQuery.data?.priorities ?? ["Low", "Medium", "High", "Urgent"];
   const deleteTask = useDeleteTask();
   const toast = useToast();
   const filteredTasks = useMemo(() => {
@@ -221,7 +224,7 @@ export default function ProjectBoardPage() {
   }
 
   // ── Stats ──────────────────────────────────────────────────────────────────
-  const stats = TASK_COLUMNS.map((col) => ({
+  const stats = taskColumns.map((col) => ({
     ...col,
     count: tasks.filter((t) => t.status === col.id).length,
   }));
@@ -359,7 +362,7 @@ export default function ProjectBoardPage() {
           <SlidersHorizontal size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <select value={priority} onChange={(event) => setPriority(event.target.value)} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 pl-9 pr-8 text-sm text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20">
             <option value="">All priorities</option>
-            <option>Urgent</option><option>High</option><option>Medium</option><option>Low</option>
+            {priorities.map((value) => <option key={value}>{value}</option>)}
           </select>
           <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>
@@ -393,7 +396,7 @@ export default function ProjectBoardPage() {
       {/* ── Board / table ── */}
       <div className="min-h-0 flex-1">
         {tasksLoading ? (
-          <BoardSkeleton />
+          <BoardSkeleton columns={taskColumns} />
         ) : viewMode === "overview" ? (
           <ProjectOverview
             project={project}
@@ -422,6 +425,7 @@ export default function ProjectBoardPage() {
           viewMode === "board" ? (
             <KanbanBoard
               tasks={filteredTasks}
+              columns={taskColumns}
               onEditTask={openEditTask}
               onDeleteTask={openDeleteTask}
             />

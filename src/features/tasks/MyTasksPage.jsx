@@ -4,7 +4,7 @@ import { AlertTriangle, Bookmark, CalendarClock, CheckCircle2, ChevronDown, Circ
 import { isPast, isToday, isValid, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useConnectionStatus } from "@/hooks/useSystem";
-import { useTasks } from "@/hooks/useTasks";
+import { useTaskMetadata, useTasks } from "@/hooks/useTasks";
 import TaskTable from "./components/TaskTable";
 import TaskFormModal from "./components/TaskFormModal";
 import { deleteFilterView, loadSavedFilters, saveFilterView } from "@/lib/savedFilters";
@@ -27,6 +27,7 @@ export default function MyTasksPage() {
   const user = connection.data?.user;
   const authenticated = connection.data?.authenticated;
   const tasksQuery = useTasks({ assignedTo: user, limit: 500 }, { enabled: Boolean(authenticated && user) });
+  const metadataQuery = useTaskMetadata();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [due, setDue] = useState("");
@@ -76,7 +77,7 @@ export default function MyTasksPage() {
 
       <div className="surface-card flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
         <div className="relative min-w-0 flex-1"><Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by task or project…" className="h-10 w-full rounded-xl border-0 bg-slate-50 pl-9 pr-9 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20" />{search && <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><X size={14} /></button>}</div>
-        {[{ value: status, set: setStatus, label: "All statuses", options: ["Open", "Working", "Pending Review", "Completed", "Cancelled"] }, { value: due, set: setDue, label: "Any due date", options: ["overdue", "today", "upcoming", "unscheduled"] }].map((filter) => <div key={filter.label} className="relative min-w-44"><select value={filter.value} onChange={(event) => filter.set(event.target.value)} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 px-3 pr-8 text-sm capitalize text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20"><option value="">{filter.label}</option>{filter.options.map((option) => <option key={option} value={option}>{option}</option>)}</select><ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" /></div>)}
+        {[{ value: status, set: setStatus, label: "All statuses", options: metadataQuery.data?.statuses ?? ["Open", "Working", "Pending Review", "Completed", "Cancelled"] }, { value: due, set: setDue, label: "Any due date", options: ["overdue", "today", "upcoming", "unscheduled"] }].map((filter) => <div key={filter.label} className="relative min-w-44"><select value={filter.value} onChange={(event) => filter.set(event.target.value)} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 px-3 pr-8 text-sm capitalize text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20"><option value="">{filter.label}</option>{filter.options.map((option) => <option key={option} value={option}>{option}</option>)}</select><ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" /></div>)}
         {hasFilters && <button type="button" onClick={() => { setSearch(""); setStatus(""); setDue(""); }} className="h-10 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50"><X size={13} className="mr-1 inline" />Clear</button>}
         <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">{filtered.length} tasks</span>
       </div>

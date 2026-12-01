@@ -2,16 +2,13 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, Check, FileText, Loader2, ListChecks, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCreateTask, useTaskActivity, useUpdateTask, useUpdateTaskAssignees } from "@/hooks/useTasks";
+import { useCreateTask, useTaskActivity, useTaskMetadata, useUpdateTask, useUpdateTaskAssignees } from "@/hooks/useTasks";
 import { useAssignableUsers } from "@/hooks/useSystem";
 import { useToast } from "@/hooks/useToast";
 import { getTaskAssignees } from "@/lib/assignments";
-import { TASK_COLUMNS } from "../taskColumns";
 import TaskActivityPanel from "./TaskActivityPanel";
 import TaskDependenciesPanel from "./TaskDependenciesPanel";
 import TaskTimePanel from "./TaskTimePanel";
-
-const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
 
 function initialForm(task) {
   return {
@@ -68,9 +65,12 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   const updateAssignees = useUpdateTaskAssignees();
   const usersQuery = useAssignableUsers();
   const accessQuery = useTaskActivity(task?.name, { enabled: isEdit });
+  const metadataQuery = useTaskMetadata();
   const toast = useToast();
   const isPending = createTask.isPending || updateTask.isPending || updateAssignees.isPending;
   const canWrite = !isEdit || !accessQuery.data?.permissions || Boolean(accessQuery.data.permissions.write);
+  const statuses = [...new Set([...(metadataQuery.data?.statuses ?? ["Open", "Working", "Pending Review", "Completed", "Cancelled"]), form.status].filter(Boolean))];
+  const priorities = [...new Set([...(metadataQuery.data?.priorities ?? ["Low", "Medium", "High", "Urgent"]), form.priority].filter(Boolean))];
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -201,12 +201,12 @@ export default function TaskFormModal({ projectId, task, onClose }) {
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Status">
                   <select name="status" value={form.status} onChange={change} disabled={isPending} className={controlClass}>
-                    {TASK_COLUMNS.map((column) => <option key={column.id}>{column.id}</option>)}
+                    {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
                 </Field>
                 <Field label="Priority">
                   <select name="priority" value={form.priority} onChange={change} disabled={isPending} className={controlClass}>
-                    {PRIORITIES.map((priority) => <option key={priority}>{priority}</option>)}
+                    {priorities.map((priority) => <option key={priority}>{priority}</option>)}
                   </select>
                 </Field>
                 <Field label="Progress" error={errors.progress}>

@@ -11,6 +11,7 @@ import {
   addTaskComment,
   uploadTaskFile,
   createTaskTimesheet,
+  getTaskMetadata,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -21,6 +22,7 @@ export const taskKeys = {
   byProject: (projectId) => ["tasks", "list", { projectId }],
   detail:    (taskId)    => ["tasks", "detail", taskId],
   activity:  (taskId)    => ["tasks", "activity", taskId],
+  metadata:  ()          => ["tasks", "metadata"],
 };
 
 // ─── useTasks ─────────────────────────────────────────────────────────────────
@@ -62,6 +64,10 @@ export function useTask(taskId, queryOptions = {}) {
     staleTime: 1000 * 60 * 2,
     ...queryOptions,
   });
+}
+
+export function useTaskMetadata(queryOptions = {}) {
+  return useQuery({ queryKey: taskKeys.metadata(), queryFn: getTaskMetadata, staleTime: 60 * 60_000, retry: false, ...queryOptions });
 }
 
 // ─── useCreateTask ────────────────────────────────────────────────────────────

@@ -59,6 +59,7 @@ Feature-specific components should remain inside their feature. Only genuinely r
 - Keep raw ERPNext field names in the API layer.
 - Centralize parsing of `_assign`, dates, error messages, and pagination metadata.
 - Request only fields used by each screen.
+- Discover Task status and priority select options from ERPNext metadata, with safe defaults when metadata access is unavailable.
 - Use dedicated server methods when a workflow cannot be represented safely by generic resource CRUD.
 
 ## Query and mutation rules

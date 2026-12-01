@@ -15,17 +15,17 @@ import { useUpdateTaskStatus } from "@/hooks/useTasks";
 import { useToast } from "@/hooks/useToast";
 import KanbanColumn from "./components/KanbanColumn";
 import TaskCard     from "./components/TaskCard";
-import { TASK_COLUMNS, TASK_COLUMN_IDS } from "./taskColumns";
+import { TASK_COLUMNS } from "./taskColumns";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function getTaskColumn(task) {
-  return TASK_COLUMN_IDS.includes(task.status) ? task.status : "Open";
+function getTaskColumn(task, columnIds) {
+  return columnIds.includes(task.status) ? task.status : columnIds[0];
 }
 
-function groupByStatus(tasks) {
-  const grouped = Object.fromEntries(TASK_COLUMN_IDS.map((id) => [id, []]));
+function groupByStatus(tasks, columnIds) {
+  const grouped = Object.fromEntries(columnIds.map((id) => [id, []]));
   for (const task of tasks) {
-    const col = getTaskColumn(task);
+    const col = getTaskColumn(task, columnIds);
     grouped[col].push(task);
   }
   return grouped;
@@ -47,6 +47,7 @@ export default function KanbanBoard({
   tasks = [],
   onEditTask,
   onDeleteTask,
+  columns = TASK_COLUMNS,
 }) {
   const [localTasks,   setLocalTasks]   = useState(null);   // optimistic override
   const [activeDragId, setActiveDragId] = useState(null);
@@ -56,8 +57,9 @@ export default function KanbanBoard({
 
   // Use local (optimistic) tasks when mid-drag; fall back to server tasks
   const displayTasks = localTasks ?? tasks;
+  const columnIds = useMemo(() => columns.map((column) => column.id), [columns]);
 
-  const grouped = useMemo(() => groupByStatus(displayTasks), [displayTasks]);
+  const grouped = useMemo(() => groupByStatus(displayTasks, columnIds), [displayTasks, columnIds]);
 
   const activeTask = useMemo(
     () => displayTasks.find((t) => t.name === activeDragId) ?? null,
@@ -78,11 +80,11 @@ export default function KanbanBoard({
   // Returns the column id that owns a given draggable id (task name or column id)
   const findContainer = useCallback(
     (id) => {
-      if (TASK_COLUMN_IDS.includes(id)) return id;
+      if (columnIds.includes(id)) return id;
       const task = displayTasks.find((t) => t.name === id);
-      return task ? getTaskColumn(task) : null;
+      return task ? getTaskColumn(task, columnIds) : null;
     },
-    [displayTasks]
+    [columnIds, displayTasks]
   );
 
   // ── onDragStart ──────────────────────────────────────────────────────────────
@@ -151,8 +153,8 @@ export default function KanbanBoard({
       // Same-column reorder (cosmetic only — ERPNext doesn't store order)
       setLocalTasks((prev) => {
         const current = prev ?? tasks;
-        const colTasks = current.filter((t) => getTaskColumn(t) === sourceCol);
-        const otherTasks = current.filter((t) => getTaskColumn(t) !== sourceCol);
+        const colTasks = current.filter((t) => getTaskColumn(t, columnIds) === sourceCol);
+        const otherTasks = current.filter((t) => getTaskColumn(t, columnIds) !== sourceCol);
         const oldIndex = colTasks.findIndex((t) => t.name === active.id);
         const newIndex = colTasks.findIndex((t) => t.name === over.id);
         if (oldIndex === -1 || newIndex === -1) return current;
@@ -160,7 +162,7 @@ export default function KanbanBoard({
         return [...otherTasks, ...reordered];
       });
     }
-  }, [findContainer, tasks, toast, updateStatus]);
+  }, [columnIds, findContainer, tasks, toast, updateStatus]);
 
   // ── onDragCancel ─────────────────────────────────────────────────────────────
   const onDragCancel = useCallback(() => {
@@ -179,7 +181,7 @@ export default function KanbanBoard({
     >
       {/* ── Scrollable column track ── */}
       <div className="flex gap-4 overflow-x-auto pb-4 pt-1">
-        {TASK_COLUMNS.map((col, i) => (
+        {columns.map((col, i) => (
           <KanbanColumn
             key={col.id}
             id={col.id}
