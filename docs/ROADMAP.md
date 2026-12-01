@@ -86,7 +86,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [ ] Accessibility audit and fixes. Global focus visibility, reduced-motion support, and contrast preferences are complete.
 - [x] Responsive/mobile workflow audit for navigation and task list workflows.
 - [ ] End-to-end tests for critical journeys.
-- [ ] Logging, monitoring, and API diagnostics.
+- [x] Client API diagnostics, structured errors, retry policy, and production monitoring guidance.
 - [ ] Backup/recovery and deployment documentation.
 - [x] User guide and production deployment checklist.
 

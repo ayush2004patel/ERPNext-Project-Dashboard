@@ -1,4 +1,20 @@
 import axios from "axios";
+import { recordApiRequest } from "@/lib/apiDiagnostics";
+
+const requestId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+export function normalizeApiError(error) {
+  if (!error.response) return { message: error.code === "ECONNABORTED" ? "ERPNext request timed out — please try again." : "Network error — please check your connection.", status: null, category: error.code === "ECONNABORTED" ? "timeout" : "network", original: error };
+  const { status, data } = error.response;
+  const serverMessage = data?.message || data?.exception || data?.exc_type || "An unexpected error occurred.";
+  const normalised = { message: serverMessage, status, category: "server", exc_type: data?.exc_type || null, original: error };
+  if (status === 401) Object.assign(normalised, { message: "Your ERPNext session has expired or is not authenticated.", category: "authentication" });
+  else if (status === 403) Object.assign(normalised, { message: "ERPNext denied permission for this action.", category: "permission" });
+  else if (status === 404) Object.assign(normalised, { message: "The requested ERPNext resource was not found.", category: "not_found" });
+  else if (status === 409) Object.assign(normalised, { message: serverMessage || "A conflicting ERPNext record already exists.", category: "conflict" });
+  else if (status === 417 || status === 422) Object.assign(normalised, { message: serverMessage || "ERPNext rejected the submitted values.", category: "validation" });
+  return normalised;
+}
 
 // ─── Axios Instance ────────────────────────────────────────────────────────────
 const client = axios.create({
@@ -16,6 +32,7 @@ const client = axios.create({
 // ─── Request Interceptor — Inject Auth Token ──────────────────────────────────
 client.interceptors.request.use(
   (config) => {
+    config.metadata = { requestId: requestId(), startedAt: performance.now() };
     const apiKey = import.meta.env.VITE_API_KEY;
     const apiSecret = import.meta.env.VITE_API_SECRET;
 
@@ -37,61 +54,19 @@ client.interceptors.request.use(
 
 // ─── Response Interceptor — Normalise ERPNext Errors ─────────────────────────
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const metadata = response.config.metadata ?? {};
+    recordApiRequest({ id: metadata.requestId, method: response.config.method?.toUpperCase(), url: response.config.url, status: response.status, durationMs: Math.round(performance.now() - (metadata.startedAt ?? performance.now())), ok: true });
+    return response;
+  },
   (error) => {
-    if (!error.response) {
-      // Network / timeout error
-      return Promise.reject({
-        message: "Network error — please check your connection.",
-        status: null,
-        original: error,
-      });
-    }
-
-    const { status, data } = error.response;
-
-    // ERPNext wraps errors in `exc_type` / `message` / `exception`
-    const serverMessage =
-      data?.message ||
-      data?.exception ||
-      data?.exc_type ||
-      "An unexpected error occurred.";
-
-    const normalised = {
-      message: serverMessage,
-      status,
-      exc_type: data?.exc_type || null,
-      original: error,
-    };
-
-    switch (status) {
-      case 401:
-        normalised.message =
-          "Unauthorised — check your API key and secret.";
-        break;
-      case 403:
-        normalised.message =
-          "Forbidden — you don't have permission to perform this action.";
-        break;
-      case 404:
-        normalised.message = "Resource not found.";
-        break;
-      case 409:
-        normalised.message =
-          serverMessage || "Conflict — duplicate or constraint violation.";
-        break;
-      case 417: // ERPNext validation errors
-        normalised.message =
-          serverMessage || "Validation error.";
-        break;
-      case 500:
-        normalised.message =
-          serverMessage || "Server error — please try again later.";
-        break;
-      default:
-        normalised.message = serverMessage;
-    }
-
+    const normalised = normalizeApiError(error);
+    const config = error.config ?? {};
+    const metadata = config.metadata ?? {};
+    normalised.requestId = metadata.requestId;
+    normalised.method = config.method?.toUpperCase();
+    normalised.url = config.url;
+    recordApiRequest({ id: metadata.requestId, method: normalised.method, url: normalised.url, status: normalised.status, category: normalised.category, message: normalised.message, durationMs: Math.round(performance.now() - (metadata.startedAt ?? performance.now())), ok: false });
     return Promise.reject(normalised);
   }
 );

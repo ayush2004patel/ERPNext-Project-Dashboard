@@ -7,6 +7,7 @@ This directory is the shared source of truth for planning and developing the ERP
 - [Product vision and scope](./PRODUCT_VISION.md) — users, goals, modules, and boundaries.
 - [User guide](./USER_GUIDE.md) — navigation, workflows, analytics, and preferences.
 - [Deployment checklist](./DEPLOYMENT.md) — secure production setup and verification.
+- [Operations and diagnostics](./OPERATIONS.md) — request troubleshooting, retry rules, and monitoring guidance.
 - [Technical architecture](./TECHNICAL_ARCHITECTURE.md) — frontend structure, ERPNext integration, security, and engineering standards.
 - [Delivery roadmap](./ROADMAP.md) — phased implementation plan and priorities.
 - [Feature backlog](./FEATURE_BACKLOG.md) — detailed features with acceptance criteria and status.

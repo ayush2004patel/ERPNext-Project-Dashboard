@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   Accessibility,
   Activity,
@@ -8,12 +8,14 @@ import {
   RefreshCw,
   Rows3,
   Server,
+  Trash2,
   UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useConnectionStatus } from "@/hooks/useSystem";
 import { useToast } from "@/hooks/useToast";
 import { getPreferences, savePreferences } from "@/lib/preferences";
+import { clearApiDiagnostics, getApiDiagnostics, subscribeApiDiagnostics } from "@/lib/apiDiagnostics";
 
 function DetailRow({ icon: DetailIcon, label, value }) {
   return (
@@ -38,6 +40,7 @@ export default function SettingsPage() {
     useConnectionStatus();
   const toast = useToast();
   const [preferences, setPreferences] = useState(getPreferences);
+  const diagnostics = useSyncExternalStore(subscribeApiDiagnostics, getApiDiagnostics, getApiDiagnostics);
 
   const healthy = data?.connected && data?.authenticated;
 
@@ -135,6 +138,11 @@ export default function SettingsPage() {
             />
           </div>
         )}
+      </section>
+
+      <section className="surface-card overflow-hidden">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 p-6"><div><h2 className="font-display text-base font-semibold text-slate-800">API diagnostics</h2><p className="mt-1 text-xs text-slate-400">Recent requests from this browser session; payloads and credentials are never recorded.</p></div><button type="button" onClick={clearApiDiagnostics} disabled={!diagnostics.length} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"><Trash2 size={13} /> Clear</button></div>
+        {diagnostics.length ? <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">{diagnostics.slice(0, 20).map((entry, index) => <div key={entry.id || `${entry.timestamp}-${index}`} className="grid gap-2 px-6 py-3 text-xs sm:grid-cols-[4rem_1fr_auto_auto] sm:items-center"><span className="font-mono font-bold text-slate-500">{entry.method}</span><span className="truncate font-mono text-[10px] text-slate-500" title={entry.url}>{entry.url}</span><span className={cn("font-bold", entry.ok ? "text-emerald-600" : "text-rose-600")}>{entry.status || entry.category}</span><span className="text-right text-[10px] text-slate-400">{entry.durationMs} ms</span>{!entry.ok && <p className="sm:col-span-4 text-[10px] text-rose-600">{entry.message}{entry.id ? ` · Request ${entry.id.slice(0, 8)}` : ""}</p>}</div>)}</div> : <p className="px-6 py-10 text-center text-xs text-slate-400">No API requests have been recorded in this session yet.</p>}
       </section>
 
       <section className="surface-card overflow-hidden">

@@ -68,6 +68,8 @@ Feature-specific components should remain inside their feature. Only genuinely r
 - Mutations must invalidate or update all affected list and detail queries.
 - Optimistic updates must preserve a snapshot and roll back on failure.
 - Background polling should be limited to pages that need it; prefer event-driven refresh later.
+- Read queries retry only transient failures; mutations never retry automatically to avoid duplicate ERPNext writes.
+- Browser diagnostics retain request metadata only, never payloads, cookies, or authorization headers.
 
 ## Routing plan
 

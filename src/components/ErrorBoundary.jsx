@@ -4,11 +4,11 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { error: null };
+    this.state = { error: null, errorId: null };
   }
 
   static getDerivedStateFromError(error) {
-    return { error };
+    return { error, errorId: globalThis.crypto?.randomUUID?.() ?? String(Date.now()) };
   }
 
   componentDidCatch(error, info) {
@@ -32,6 +32,7 @@ export default class ErrorBoundary extends Component {
           <p className="mt-2 text-sm text-slate-500">
             The page could not be displayed. Reload the application to try again.
           </p>
+          <p className="mt-3 font-mono text-[10px] text-slate-400">Error reference: {this.state.errorId}</p>
           {import.meta.env.DEV && (
             <pre className="mt-4 max-h-32 overflow-auto rounded-lg bg-slate-950 p-3 text-left text-xs text-slate-200">
               {this.state.error.message}
