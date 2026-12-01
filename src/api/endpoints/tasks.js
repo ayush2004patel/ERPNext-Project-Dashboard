@@ -10,6 +10,8 @@ const TASK_FIELDS = [
   "exp_start_date",
   "exp_end_date",
   "progress",
+  "expected_time",
+  "actual_time",
   "description",
   "parent_task",
   "is_milestone",

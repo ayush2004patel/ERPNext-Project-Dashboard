@@ -88,7 +88,7 @@ Acceptance criteria:
 | ANL-02 | Shared date/project/status/priority filters | High | Done |
 | ANL-03 | Workload distribution and capacity | Medium | Partially complete |
 | ANL-04 | Progress and overdue trends | Medium | Planned |
-| ANL-05 | Cost, budget, and time reports | Medium | Planned |
+| ANL-05 | Cost, budget, and time reports | Medium | Partially complete |
 | ANL-06 | Data export | Low | Done |
 | ANL-07 | Saved report views | Medium | Done |
 

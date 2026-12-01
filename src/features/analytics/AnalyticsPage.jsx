@@ -123,6 +123,16 @@ export default function AnalyticsPage() {
     return { ...project, score, label, overdue, urgent, taskCount: projectTasks.length };
   }).sort((a, b) => a.score - b.score), [filteredProjects, filteredTasks]);
 
+  const effortReport = useMemo(() => filteredProjects.map((project) => {
+    const projectTasks = filteredTasks.filter((task) => task.project === project.name);
+    const planned = projectTasks.reduce((sum, task) => sum + Number(task.expected_time || 0), 0);
+    const actual = projectTasks.reduce((sum, task) => sum + Number(task.actual_time || 0), 0);
+    const variance = actual - planned;
+    return { ...project, planned, actual, variance };
+  }).filter((project) => project.planned || project.actual).sort((a, b) => Math.abs(b.variance) - Math.abs(a.variance)), [filteredProjects, filteredTasks]);
+
+  const effortTotals = useMemo(() => effortReport.reduce((totals, project) => ({ planned: totals.planned + project.planned, actual: totals.actual + project.actual }), { planned: 0, actual: 0 }), [effortReport]);
+
   const hasFilters = Boolean(projectFilter || statusFilter || priorityFilter || rangeFilter !== "all");
   const anyLoading = projectsQuery.isPending || tasksQuery.isPending;
   const resetFilters = () => { setProjectFilter(""); setStatusFilter(""); setPriorityFilter(""); setRangeFilter("all"); };
@@ -216,6 +226,21 @@ export default function AnalyticsPage() {
       <section><SectionHeader eyebrow="Distribution" title="Work and progress" subtitle="Task status composition and completion by project" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-[0.85fr_1.15fr]"><TasksByStatusChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><ProjectProgressChart projects={filteredProjects} loading={projectsQuery.isPending} isError={projectsQuery.isError} /></div></section>
 
       <section><SectionHeader eyebrow="Team health" title="Ownership and delivery risk" subtitle="Assignment distribution and deadlines requiring attention" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-2"><TasksPerUserChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><OverdueTasksList tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /></div></section>
+
+      <section>
+        <SectionHeader eyebrow="Effort control" title="Planned versus actual time" subtitle="Uses ERPNext Task expected time and actual time values under the active filters" />
+        <div className="mt-4 surface-card overflow-hidden">
+          <div className="grid grid-cols-2 border-b border-slate-100 bg-slate-50/60 sm:grid-cols-3">
+            <div className="p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Planned</p><p className="mt-1 text-xl font-bold text-slate-900">{effortTotals.planned.toFixed(1)}h</p></div>
+            <div className="border-l border-slate-100 p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Actual</p><p className="mt-1 text-xl font-bold text-slate-900">{effortTotals.actual.toFixed(1)}h</p></div>
+            <div className="col-span-2 border-t border-slate-100 p-4 sm:col-span-1 sm:border-l sm:border-t-0"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Variance</p><p className={`mt-1 text-xl font-bold ${effortTotals.actual > effortTotals.planned ? "text-rose-600" : "text-emerald-600"}`}>{effortTotals.actual - effortTotals.planned > 0 ? "+" : ""}{(effortTotals.actual - effortTotals.planned).toFixed(1)}h</p></div>
+          </div>
+          {effortReport.length ? <div className="divide-y divide-slate-100">{effortReport.slice(0, 12).map((project) => {
+            const max = Math.max(project.planned, project.actual, 1);
+            return <div key={project.name} className="grid gap-3 px-5 py-4 lg:grid-cols-[minmax(12rem,1fr)_2fr_auto] lg:items-center"><div className="min-w-0"><p className="truncate text-xs font-bold text-slate-700">{project.project_name || project.name}</p><p className={`mt-0.5 text-[10px] font-semibold ${project.variance > 0 ? "text-rose-500" : "text-emerald-600"}`}>{project.variance > 0 ? `${project.variance.toFixed(1)}h over plan` : `${Math.abs(project.variance).toFixed(1)}h under plan`}</p></div><div className="space-y-2"><div className="flex items-center gap-2"><span className="w-12 text-[9px] font-bold uppercase text-slate-400">Plan</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-indigo-400" style={{ width: `${(project.planned / max) * 100}%` }} /></div></div><div className="flex items-center gap-2"><span className="w-12 text-[9px] font-bold uppercase text-slate-400">Actual</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${project.actual > project.planned ? "bg-rose-500" : "bg-emerald-500"}`} style={{ width: `${(project.actual / max) * 100}%` }} /></div></div></div><span className="whitespace-nowrap text-xs font-bold text-slate-600">{project.planned.toFixed(1)}h / {project.actual.toFixed(1)}h</span></div>;
+          })}</div> : <p className="px-5 py-10 text-center text-xs text-slate-400">No expected or actual task time is recorded for this view yet.</p>}
+        </div>
+      </section>
 
       <section>
         <SectionHeader eyebrow="Transparent scoring" title="Project health" subtitle="Score starts at 100, then subtracts up to 45 for overdue work, 25 for urgent open work, and 20 for unstarted work" />
