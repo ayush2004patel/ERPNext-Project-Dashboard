@@ -6,6 +6,9 @@ import {
   updateProject,
   deleteProject,
   getProjectPermissions,
+  getProjectActivity,
+  addProjectComment,
+  uploadProjectFile,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -15,6 +18,7 @@ export const projectKeys = {
   list:   (filters)    => ["projects", "list", filters],
   detail: (projectId)  => ["projects", "detail", projectId],
   permissions: (projectId) => ["projects", "permissions", projectId],
+  activity: (projectId) => ["projects", "activity", projectId],
 };
 
 // ─── useProjects ──────────────────────────────────────────────────────────────
@@ -58,6 +62,20 @@ export function useProject(projectId, queryOptions = {}) {
 
 export function useProjectPermissions(projectId, queryOptions = {}) {
   return useQuery({ queryKey: projectKeys.permissions(projectId), queryFn: () => getProjectPermissions(projectId), enabled: Boolean(projectId), staleTime: 30_000, ...queryOptions });
+}
+
+export function useProjectActivity(projectId, queryOptions = {}) {
+  return useQuery({ queryKey: projectKeys.activity(projectId), queryFn: () => getProjectActivity(projectId), enabled: Boolean(projectId), refetchInterval: 15_000, staleTime: 10_000, ...queryOptions });
+}
+
+export function useAddProjectComment(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: ({ projectId, content }) => addProjectComment(projectId, content), onSuccess: (_, { projectId }) => queryClient.invalidateQueries({ queryKey: projectKeys.activity(projectId) }), ...mutationOptions });
+}
+
+export function useUploadProjectFile(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: ({ projectId, file }) => uploadProjectFile(projectId, file), onSuccess: (_, { projectId }) => queryClient.invalidateQueries({ queryKey: projectKeys.activity(projectId) }), ...mutationOptions });
 }
 
 // ─── useCreateProject ─────────────────────────────────────────────────────────

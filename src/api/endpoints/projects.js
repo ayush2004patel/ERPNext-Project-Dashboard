@@ -85,6 +85,24 @@ export async function getProjectPermissions(projectId) {
   return (data.message ?? data).permissions ?? null;
 }
 
+export async function getProjectActivity(projectId) {
+  const { data } = await client.get("/api/method/frappe.desk.form.load.get_docinfo", { params: { doctype: "Project", name: projectId } });
+  const info = data.message ?? data;
+  return { comments: info.comments ?? [], communications: info.communications ?? [], versions: info.versions ?? [], attachments: info.attachments ?? [], permissions: info.permissions ?? null };
+}
+
+export async function addProjectComment(projectId, content) {
+  const { data } = await client.post("/api/method/frappe.desk.form.utils.add_comment", { reference_doctype: "Project", reference_name: projectId, content });
+  return data.message ?? data;
+}
+
+export async function uploadProjectFile(projectId, file) {
+  const form = new FormData();
+  form.append("file", file); form.append("doctype", "Project"); form.append("docname", projectId); form.append("is_private", "1");
+  const { data } = await client.post("/api/method/upload_file", form);
+  return data.message ?? data;
+}
+
 // ─── createProject ────────────────────────────────────────────────────────────
 /**
  * Create a new project.

@@ -12,6 +12,8 @@ The Projects portfolio uses ERPNext-backed pagination and count totals. Its sear
 
 Project workspace tabs, search text, and priority filters are stored in the page URL, so a filtered board or a specific project tab can be bookmarked and shared. My Tasks filters can be named and saved in the current browser.
 
+The project Activity tab reads ERPNext comments, communications, change history, and attachments. Users with write permission can add project comments and upload private files of up to 10 MB; read-only users can still review accessible history and downloads.
+
 ## Analytics
 
 Filter reports by project, status, priority, and time range. Save frequently used filter combinations as report views or export the filtered task dataset to CSV. Financial values and effort values come from the corresponding ERPNext Project and Task fields.

@@ -1,28 +1,8 @@
 import { useMemo, useState } from "react";
-import { format, isValid, parseISO } from "date-fns";
 import { Activity, ExternalLink, FileText, Loader2, MessageSquare, Paperclip, RefreshCw, Send, Upload, UserRound } from "lucide-react";
 import { useAddTaskComment, useTaskActivity, useUploadTaskFile } from "@/hooks/useTasks";
 import { useToast } from "@/hooks/useToast";
-
-function plainText(value) {
-  return value?.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim() || "Activity updated";
-}
-
-function displayTime(value) {
-  if (!value) return "";
-  const date = parseISO(value.replace(" ", "T"));
-  return isValid(date) ? format(date, "MMM d, yyyy · h:mm a") : value;
-}
-
-function versionSummary(version) {
-  try {
-    const data = typeof version.data === "string" ? JSON.parse(version.data) : version.data;
-    const fields = (data?.changed ?? []).map((change) => change[0]).filter(Boolean);
-    return fields.length ? `Updated ${fields.slice(0, 4).join(", ")}${fields.length > 4 ? " and more" : ""}` : "Task details updated";
-  } catch {
-    return "Task details updated";
-  }
-}
+import { activityDisplayTime as displayTime, activityPlainText as plainText, activityVersionSummary } from "@/lib/activity";
 
 export default function TaskActivityPanel({ taskId }) {
   const [comment, setComment] = useState("");
@@ -36,7 +16,7 @@ export default function TaskActivityPanel({ taskId }) {
     return [
       ...data.comments.map((item) => ({ id: `comment-${item.name}`, type: "comment", author: item.comment_by || item.owner, date: item.creation, body: plainText(item.content) })),
       ...data.communications.map((item) => ({ id: `communication-${item.name}`, type: "comment", author: item.sender_full_name || item.sender || item.owner, date: item.creation, body: plainText(item.content) })),
-      ...data.versions.map((item) => ({ id: `version-${item.name}`, type: "change", author: item.owner, date: item.creation, body: versionSummary(item) })),
+      ...data.versions.map((item) => ({ id: `version-${item.name}`, type: "change", author: item.owner, date: item.creation, body: activityVersionSummary(item, "Task") })),
     ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   }, [activityQuery.data]);
 

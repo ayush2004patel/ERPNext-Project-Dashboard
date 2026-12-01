@@ -37,7 +37,7 @@ Acceptance criteria:
 | PRJ-02 | Project create/edit validation | High | Done |
 | PRJ-03 | Project overview workspace | High | Partially complete |
 | PRJ-04 | Project members and milestones | Medium | Done |
-| PRJ-05 | Project files and activity | Medium | Planned |
+| PRJ-05 | Project files and activity | Medium | Done |
 
 ### PRJ-03 — Project overview workspace
 

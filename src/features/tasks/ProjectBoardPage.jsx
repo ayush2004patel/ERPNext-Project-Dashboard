@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
   X,
   ChevronDown,
+  MessagesSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProject }  from "@/hooks/useProjects";
@@ -32,6 +33,7 @@ import ProjectOverview from "./components/ProjectOverview";
 import TaskCalendar from "./components/TaskCalendar";
 import TaskTimeline from "./components/TaskTimeline";
 import ProjectTeam from "./components/ProjectTeam";
+import ProjectActivity from "./components/ProjectActivity";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
   if (!task) return null;
@@ -89,6 +91,7 @@ const WORKSPACE_TABS = [
   { label: "Calendar", icon: CalendarRange, view: "calendar" },
   { label: "Timeline", icon: ChartNoAxesGantt, view: "timeline" },
   { label: "Team", icon: Users, view: "team" },
+  { label: "Activity", icon: MessagesSquare, view: "activity" },
 ];
 
 // ─── Board skeleton ───────────────────────────────────────────────────────────
@@ -280,7 +283,7 @@ export default function ProjectBoardPage() {
             <p className="mt-1 text-xs text-slate-400">
               {tasksLoading
                 ? "Loading tasks…"
-                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${{ board: "Kanban board", table: "Table view", overview: "Project overview", calendar: "Calendar view", timeline: "Timeline view", team: "Team workload" }[viewMode]}`
+                : `${tasks.length} task${tasks.length !== 1 ? "s" : ""} · ${{ board: "Kanban board", table: "Table view", overview: "Project overview", calendar: "Calendar view", timeline: "Timeline view", team: "Team workload", activity: "Project activity" }[viewMode]}`
               }
             </p>
             </div>
@@ -405,6 +408,8 @@ export default function ProjectBoardPage() {
           <TaskTimeline tasks={tasks} onEditTask={openEditTask} />
         ) : viewMode === "team" ? (
           <ProjectTeam project={project} tasks={tasks} onEditTask={openEditTask} />
+        ) : viewMode === "activity" ? (
+          <ProjectActivity projectId={projectId} />
         ) : (
           filteredTasks.length === 0 && hasFilters ? (
             <div className="surface-card flex min-h-64 flex-col items-center justify-center p-8 text-center">
