@@ -4,6 +4,7 @@ import { X, Loader2, FolderKanban, Calendar, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCreateProject } from "@/hooks/useProjects";
 import { useUpdateProject } from "@/hooks/useProjects";
+import { useProjectPermissions } from "@/hooks/useProjects";
 import { useToast } from "@/hooks/useToast";
 
 // ─── Field components ─────────────────────────────────────────────────────────
@@ -103,9 +104,12 @@ export default function ProjectFormModal({ open, onClose, project }) {
 
   const { mutate: createProject, isPending: creating } = useCreateProject();
   const { mutate: updateProject, isPending: updating } = useUpdateProject();
+  const permissionsQuery = useProjectPermissions(project?.name, { enabled: isEdit });
   const toast = useToast();
 
   const isPending = creating || updating;
+  const canWrite = !isEdit || !permissionsQuery.data || Boolean(permissionsQuery.data.write);
+  const formDisabled = isPending || !canWrite;
 
   // Close on Escape
   useEffect(() => {
@@ -124,6 +128,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (!canWrite) return;
     const validationErrors = validate(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -239,6 +244,8 @@ export default function ProjectFormModal({ open, onClose, project }) {
                     )}
                   </AnimatePresence>
 
+                  {!canWrite && <div className="rounded-xl border border-amber-100 bg-amber-50 px-3.5 py-2.5 text-xs leading-5 text-amber-700"><strong className="block text-amber-800">Read-only ERPNext access</strong>Your account can view this project but cannot update it.</div>}
+
                   {/* Project Name */}
                   <FieldGroup>
                     <Label htmlFor="project_name" required>
@@ -251,7 +258,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
                         value={form.project_name}
                         onChange={handleChange}
                         placeholder="e.g. Website Redesign Q3"
-                        disabled={isPending}
+                        disabled={formDisabled}
                         className={errors.project_name ? "border-rose-300 focus:border-rose-400 focus:ring-rose-500/20" : ""}
                       />
                     </div>
@@ -271,7 +278,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
                       name="status"
                       value={form.status}
                       onChange={handleChange}
-                      disabled={isPending}
+                      disabled={formDisabled}
                     >
                       <option value="Open">Open</option>
                       <option value="Completed">Completed</option>
@@ -293,7 +300,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
                       type="date"
                       value={form.expected_end_date}
                       onChange={handleChange}
-                      disabled={isPending}
+                      disabled={formDisabled}
                     />
                   </FieldGroup>
                 </div>
@@ -317,7 +324,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
 
                   <button
                     type="submit"
-                    disabled={isPending}
+                    disabled={formDisabled}
                     className={cn(
                       "flex items-center gap-2 rounded-lg px-5 py-2",
                       "bg-indigo-500 text-sm font-semibold text-white shadow-sm",
@@ -329,7 +336,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
                     {isPending && <Loader2 size={14} className="animate-spin" />}
                     {isPending
                       ? isEdit ? "Saving…" : "Creating…"
-                      : isEdit ? "Save Changes" : "Create Project"
+                      : !canWrite ? "Read only" : isEdit ? "Save Changes" : "Create Project"
                     }
                   </button>
                 </div>

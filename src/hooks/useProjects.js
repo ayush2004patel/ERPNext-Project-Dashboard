@@ -5,6 +5,7 @@ import {
   createProject,
   updateProject,
   deleteProject,
+  getProjectPermissions,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -13,6 +14,7 @@ export const projectKeys = {
   lists:  ()           => ["projects", "list"],
   list:   (filters)    => ["projects", "list", filters],
   detail: (projectId)  => ["projects", "detail", projectId],
+  permissions: (projectId) => ["projects", "permissions", projectId],
 };
 
 // ─── useProjects ──────────────────────────────────────────────────────────────
@@ -52,6 +54,10 @@ export function useProject(projectId, queryOptions = {}) {
     staleTime: 1000 * 60 * 3,
     ...queryOptions,
   });
+}
+
+export function useProjectPermissions(projectId, queryOptions = {}) {
+  return useQuery({ queryKey: projectKeys.permissions(projectId), queryFn: () => getProjectPermissions(projectId), enabled: Boolean(projectId), staleTime: 30_000, ...queryOptions });
 }
 
 // ─── useCreateProject ─────────────────────────────────────────────────────────

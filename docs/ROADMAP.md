@@ -42,7 +42,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Add table/list view alongside Kanban.
 - [x] Handle Cancelled status explicitly. Custom status discovery remains planned.
 - [x] Add mutation success/error notifications.
-- [ ] Respect permissions in available actions. Task drawer write permissions are enforced; project-level action discovery remains.
+- [x] Respect permissions in available actions.
 
 **Exit criteria:** a team can create a project, create and assign tasks, update them from multiple views, and see all changes in ERPNext.
 

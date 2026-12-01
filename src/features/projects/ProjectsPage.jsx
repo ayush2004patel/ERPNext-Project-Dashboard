@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useProjects }      from "@/hooks/useProjects";
 import { useDeleteProject } from "@/hooks/useProjects";
+import { useProjectPermissions } from "@/hooks/useProjects";
 import { useToast } from "@/hooks/useToast";
 import ProjectCard      from "./components/ProjectCard";
 import ProjectFormModal from "./components/ProjectFormModal";
@@ -145,7 +146,7 @@ function EmptyState({ filtered, onReset, onCreate }) {
 }
 
 // ─── DeleteConfirmModal ───────────────────────────────────────────────────────
-function DeleteConfirmModal({ project, onConfirm, onCancel, isPending }) {
+function DeleteConfirmModal({ project, onConfirm, onCancel, isPending, checkingPermission, canDelete }) {
   return (
     <AnimatePresence>
       {project && (
@@ -179,6 +180,7 @@ function DeleteConfirmModal({ project, onConfirm, onCancel, isPending }) {
                 </strong>{" "}
                 will be permanently deleted. This action cannot be undone.
               </p>
+              {!checkingPermission && !canDelete && <p className="mt-3 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-700">Your ERPNext account does not have permission to delete this project.</p>}
               <div className="mt-5 flex items-center justify-end gap-2.5">
                 <button
                   onClick={onCancel}
@@ -189,11 +191,11 @@ function DeleteConfirmModal({ project, onConfirm, onCancel, isPending }) {
                 </button>
                 <button
                   onClick={onConfirm}
-                  disabled={isPending}
+                  disabled={isPending || checkingPermission || !canDelete}
                   className="flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-600 disabled:opacity-60"
                 >
                   {isPending && <Loader2 size={13} className="animate-spin" />}
-                  {isPending ? "Deleting…" : "Delete"}
+                  {checkingPermission ? "Checking…" : isPending ? "Deleting…" : !canDelete ? "Not permitted" : "Delete"}
                 </button>
               </div>
             </motion.div>
@@ -222,6 +224,7 @@ export default function ProjectsPage() {
   } = useProjects({ limit: 200 });
 
   const { mutate: deleteProject, isPending: deleting } = useDeleteProject();
+  const deletePermissions = useProjectPermissions(deleteTarget?.name);
   const toast = useToast();
 
   const allProjects = useMemo(() => projectsData?.data ?? [], [projectsData]);
@@ -272,7 +275,7 @@ export default function ProjectsPage() {
   }, []);
 
   const handleDeleteProject = useCallback(() => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || !deletePermissions.data?.delete) return;
     const label = deleteTarget.project_name || deleteTarget.name;
     deleteProject(deleteTarget.name, {
       onSuccess: () => {
@@ -281,7 +284,7 @@ export default function ProjectsPage() {
       },
       onError: (error) => toast.error("Project could not be deleted", error?.message ?? "Please try again."),
     });
-  }, [deleteProject, deleteTarget, toast]);
+  }, [deletePermissions.data, deleteProject, deleteTarget, toast]);
 
   return (
     <div className="flex flex-col gap-7 pb-8">
@@ -447,6 +450,8 @@ export default function ProjectsPage() {
       <DeleteConfirmModal
         project={deleteTarget}
         isPending={deleting}
+        checkingPermission={deletePermissions.isPending}
+        canDelete={Boolean(deletePermissions.data?.delete)}
         onConfirm={handleDeleteProject}
         onCancel={() => setDeleteTarget(null)}
       />

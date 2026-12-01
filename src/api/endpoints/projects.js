@@ -78,6 +78,11 @@ export async function getProject(projectId) {
   return data.data;
 }
 
+export async function getProjectPermissions(projectId) {
+  const { data } = await client.get("/api/method/frappe.desk.form.load.get_docinfo", { params: { doctype: "Project", name: projectId } });
+  return (data.message ?? data).permissions ?? null;
+}
+
 // ─── createProject ────────────────────────────────────────────────────────────
 /**
  * Create a new project.
