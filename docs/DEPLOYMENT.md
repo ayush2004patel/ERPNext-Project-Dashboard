@@ -8,4 +8,6 @@
 6. Verify project/task permissions, private attachment access, session expiry, mobile navigation, and direct URL refreshes in staging.
 7. Enable HTTPS, secure cookies, server access logs, error monitoring, backups, and an ERPNext recovery procedure.
 
+An example Nginx same-origin proxy with security headers and SPA routing is available at `deploy/nginx.conf.example`. Adapt hosts, certificates, upload limits, and Content Security Policy to the real environment before use.
+
 Development API tokens are supported only for local development. Production deployment must not expose ERPNext API keys in client JavaScript.

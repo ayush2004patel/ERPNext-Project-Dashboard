@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import SessionExpiredBanner from "./SessionExpiredBanner";
 import { cn } from "@/lib/utils";
 
 // ─── MobileOverlay ────────────────────────────────────────────────────────────
@@ -95,6 +96,7 @@ export default function AppShell() {
 
         {/* Topbar */}
         <Topbar onSidebarToggle={toggleMobile} />
+        <SessionExpiredBanner />
 
         {/* Scrollable content area */}
         <main

@@ -94,6 +94,7 @@ The project workspace can use nested tabs such as overview, board, tasks, timeli
 - Components must support keyboard navigation and visible focus.
 - Pages must include loading, empty, error, and success feedback.
 - Routes should be lazy-loaded to control bundle size.
+- `npm run verify` enforces lint, tests, production build, and bundle-size budgets in CI.
 
 ## Immediate technical debt
 

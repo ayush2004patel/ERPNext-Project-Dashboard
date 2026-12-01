@@ -13,6 +13,7 @@ export function normalizeApiError(error) {
   else if (status === 404) Object.assign(normalised, { message: "The requested ERPNext resource was not found.", category: "not_found" });
   else if (status === 409) Object.assign(normalised, { message: serverMessage || "A conflicting ERPNext record already exists.", category: "conflict" });
   else if (status === 417 || status === 422) Object.assign(normalised, { message: serverMessage || "ERPNext rejected the submitted values.", category: "validation" });
+  if (status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("erpnext:session-expired"));
   return normalised;
 }
 
