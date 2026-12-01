@@ -1,0 +1,17 @@
+# User Guide
+
+## Navigation
+
+Use the sidebar for Overview, Projects, My Tasks, Analytics, and Settings. On mobile, open navigation from the menu button; selecting a destination or pressing Escape closes it. Keyboard users can press Tab at the top of a page to reveal “Skip to main content”.
+
+## Projects and tasks
+
+Open a project to use its overview, board, task table, calendar, timeline, and team views. Task and project updates are written to ERPNext. Available create, edit, delete, assignment, membership, attachment, comment, dependency, and time-entry actions depend on the signed-in ERPNext user’s permissions.
+
+## Analytics
+
+Filter reports by project, status, priority, and time range. Save frequently used filter combinations as report views or export the filtered task dataset to CSV. Financial values and effort values come from the corresponding ERPNext Project and Task fields.
+
+## Preferences
+
+Settings includes compact layout, reduced motion, and higher contrast. These display preferences are stored in the current browser, not in ERPNext.

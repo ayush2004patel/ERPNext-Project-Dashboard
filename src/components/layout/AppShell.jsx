@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Sidebar from "./Sidebar";
@@ -55,8 +55,16 @@ export default function AppShell() {
   const toggleMobile  = useCallback(() => setMobileOpen((v) => !v), []);
   const closeMobile   = useCallback(() => setMobileOpen(false), []);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const closeOnEscape = (event) => { if (event.key === "Escape") closeMobile(); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen, closeMobile]);
+
   return (
     <div className="flex h-screen overflow-hidden bg-[#f7f8fc] font-sans antialiased">
+      <a href="#main-content" className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white shadow-xl transition-transform focus:translate-y-0">Skip to main content</a>
 
       {/* ── Desktop Sidebar ── */}
       <div className="hidden lg:flex lg:flex-shrink-0">
@@ -74,7 +82,7 @@ export default function AppShell() {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="fixed inset-y-0 left-0 z-30 flex lg:hidden"
           >
-            <Sidebar collapsed={false} onToggle={closeMobile} />
+            <Sidebar collapsed={false} onToggle={closeMobile} onNavigate={closeMobile} mobile />
           </motion.div>
         )}
       </AnimatePresence>
@@ -91,6 +99,7 @@ export default function AppShell() {
         {/* Scrollable content area */}
         <main
           id="main-content"
+          tabIndex="-1"
           className={cn(
             "flex-1 overflow-y-auto overflow-x-hidden",
             "bg-transparent"

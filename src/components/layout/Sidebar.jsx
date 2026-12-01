@@ -10,6 +10,7 @@ import {
   Settings,
   Sparkles,
   Workflow,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,12 +21,13 @@ const NAV_ITEMS = [
   { label: "Analytics", to: "/analytics", icon: BarChart3 },
 ];
 
-function NavItem({ item, collapsed }) {
+function NavItem({ item, collapsed, onNavigate }) {
   const NavIcon = item.icon;
   return (
     <NavLink
       to={item.to}
       end={item.end}
+      onClick={onNavigate}
       className={({ isActive }) =>
         cn(
           "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold",
@@ -67,7 +69,7 @@ function NavItem({ item, collapsed }) {
   );
 }
 
-export default function Sidebar({ collapsed, onToggle }) {
+export default function Sidebar({ collapsed, onToggle, onNavigate, mobile = false }) {
   return (
     <motion.aside
       animate={{ width: collapsed ? 76 : 256 }}
@@ -106,11 +108,11 @@ export default function Sidebar({ collapsed, onToggle }) {
 
       <nav className="relative flex flex-1 flex-col gap-1.5 overflow-y-auto px-3">
         {!collapsed && <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>}
-        {NAV_ITEMS.map((item) => <NavItem key={item.to} item={item} collapsed={collapsed} />)}
+        {NAV_ITEMS.map((item) => <NavItem key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />)}
       </nav>
 
       <div className="relative p-3">
-        <NavItem item={{ label: "Settings", to: "/settings", icon: Settings }} collapsed={collapsed} />
+        <NavItem item={{ label: "Settings", to: "/settings", icon: Settings }} collapsed={collapsed} onNavigate={onNavigate} />
         {!collapsed && (
           <div className="mt-3 border-t border-white/[0.07] px-3 pt-4">
             <p className="text-[10px] text-slate-600">Connected to ERPNext</p>
@@ -122,10 +124,10 @@ export default function Sidebar({ collapsed, onToggle }) {
       <button
         type="button"
         onClick={onToggle}
-        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        className="absolute -right-3 top-24 z-40 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-lg hover:text-indigo-600"
+        aria-label={mobile ? "Close navigation" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className={cn("absolute z-40 flex items-center justify-center border border-slate-200 bg-white text-slate-500 shadow-lg hover:text-indigo-600", mobile ? "right-4 top-6 h-9 w-9 rounded-xl" : "-right-3 top-24 h-7 w-7 rounded-full")}
       >
-        {collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
+        {mobile ? <X size={15} /> : collapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
       </button>
     </motion.aside>
   );

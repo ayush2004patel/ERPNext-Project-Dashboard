@@ -91,6 +91,11 @@
   }
 }
 
+@media (max-width: 640px) {
+  button, a, select { min-height: 2.5rem; }
+  input, textarea, select { font-size: 16px; }
+}
+
 @layer components {
   .surface-card {
     @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_10px_28px_rgba(15,23,42,0.04)];

@@ -35,7 +35,19 @@ function DueDate({ task }) {
 export default function TaskTable({ tasks, onEdit, onDelete }) {
   return (
     <div className="surface-card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="divide-y divide-slate-100 md:hidden">
+        {tasks.map((task) => {
+          const progress = Math.min(100, Math.max(0, Number(task.progress) || 0));
+          const assignee = getPrimaryAssignee(task);
+          return <article key={task.name} className="p-4">
+            <button type="button" onClick={() => onEdit(task)} className="w-full text-left"><span className="flex items-center gap-1.5 text-sm font-bold text-slate-800">{Boolean(Number(task.is_milestone)) && <Flag size={12} className="shrink-0 text-violet-500" />}{task.subject}</span><span className="mt-1 block font-mono text-[10px] text-slate-400">{task.name}</span></button>
+            <div className="mt-3 flex flex-wrap items-center gap-2"><span className={cn("inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ring-1", STATUS_STYLES[task.status] ?? STATUS_STYLES.Open)}>{task.status || "Open"}</span><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"><span className={cn("h-1.5 w-1.5 rounded-full", PRIORITY_DOTS[task.priority] ?? PRIORITY_DOTS.Low)} />{task.priority || "Low"}</span><span className="ml-auto text-xs"><DueDate task={task} /></span></div>
+            <div className="mt-4 flex items-center gap-3"><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" style={{ width: `${progress}%` }} /></div><span className="text-xs font-semibold text-slate-500">{progress}%</span></div>
+            <div className="mt-3 flex items-center"><span className="inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-xs text-slate-500"><UserRound size={13} className="shrink-0" />{assignee || "Unassigned"}</span><button type="button" onClick={() => onEdit(task)} className="rounded-lg p-2 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Edit ${task.subject}`}><Pencil size={14} /></button>{onDelete && <button type="button" onClick={() => onDelete(task)} className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Delete ${task.subject}`}><Trash2 size={14} /></button>}</div>
+          </article>;
+        })}
+      </div>
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[900px] text-left">
           <thead className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
             <tr>
@@ -72,7 +84,7 @@ export default function TaskTable({ tasks, onEdit, onDelete }) {
           </tbody>
         </table>
       </div>
-      <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-[10px] font-medium text-slate-400">Double-click a row to edit · {tasks.length} task{tasks.length === 1 ? "" : "s"}</div>
+      <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-[10px] font-medium text-slate-400"><span className="hidden md:inline">Double-click a row to edit · </span>{tasks.length} task{tasks.length === 1 ? "" : "s"}</div>
     </div>
   );
 }
