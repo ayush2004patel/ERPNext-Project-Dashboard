@@ -116,7 +116,7 @@ export async function getTaskActivity(taskId) {
     params: { doctype: "Task", name: taskId },
   });
   const info = data.message ?? data;
-  return { comments: info.comments ?? [], communications: info.communications ?? [], versions: info.versions ?? [] };
+  return { comments: info.comments ?? [], communications: info.communications ?? [], versions: info.versions ?? [], attachments: info.attachments ?? [] };
 }
 
 export async function addTaskComment(taskId, content) {
@@ -125,6 +125,16 @@ export async function addTaskComment(taskId, content) {
     reference_name: taskId,
     content,
   });
+  return data.message ?? data;
+}
+
+export async function uploadTaskFile(taskId, file) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("doctype", "Task");
+  form.append("docname", taskId);
+  form.append("is_private", "1");
+  const { data } = await client.post("/api/method/upload_file", form);
   return data.message ?? data;
 }
 

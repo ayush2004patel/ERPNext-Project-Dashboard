@@ -9,6 +9,7 @@ import {
   updateTaskAssignees,
   getTaskActivity,
   addTaskComment,
+  uploadTaskFile,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -196,6 +197,15 @@ export function useAddTaskComment(mutationOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ taskId, content }) => addTaskComment(taskId, content),
+    onSuccess: (_, { taskId }) => queryClient.invalidateQueries({ queryKey: taskKeys.activity(taskId) }),
+    ...mutationOptions,
+  });
+}
+
+export function useUploadTaskFile(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ taskId, file }) => uploadTaskFile(taskId, file),
     onSuccess: (_, { taskId }) => queryClient.invalidateQueries({ queryKey: taskKeys.activity(taskId) }),
     ...mutationOptions,
   });
