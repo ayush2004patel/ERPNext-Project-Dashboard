@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, Check, FileText, Loader2, ListChecks, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCreateTask, useUpdateTask, useUpdateTaskAssignees } from "@/hooks/useTasks";
+import { useCreateTask, useTaskActivity, useUpdateTask, useUpdateTaskAssignees } from "@/hooks/useTasks";
 import { useAssignableUsers } from "@/hooks/useSystem";
 import { useToast } from "@/hooks/useToast";
 import { getTaskAssignees } from "@/lib/assignments";
@@ -67,8 +67,10 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   const updateTask = useUpdateTask();
   const updateAssignees = useUpdateTaskAssignees();
   const usersQuery = useAssignableUsers();
+  const accessQuery = useTaskActivity(task?.name, { enabled: isEdit });
   const toast = useToast();
   const isPending = createTask.isPending || updateTask.isPending || updateAssignees.isPending;
+  const canWrite = !isEdit || !accessQuery.data?.permissions || Boolean(accessQuery.data.permissions.write);
 
   useEffect(() => {
     const closeOnEscape = (event) => {
@@ -87,6 +89,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
 
   function submit(event) {
     event.preventDefault();
+    if (!canWrite) return;
     const nextErrors = validate(form);
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
@@ -187,6 +190,10 @@ export default function TaskFormModal({ projectId, task, onClose }) {
                 </div>
               )}
 
+              {!canWrite && <div className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-700"><strong className="block text-amber-800">Read-only ERPNext access</strong>Your account can view this task but does not have permission to edit its fields, assignments, dependencies, or time entries.</div>}
+
+              <fieldset disabled={!canWrite} className="contents disabled:opacity-70">
+
               <Field label="Subject" error={errors.subject}>
                 <input name="subject" value={form.subject} onChange={change} disabled={isPending} className={controlClass} placeholder="What needs to be done?" autoFocus />
               </Field>
@@ -240,17 +247,19 @@ export default function TaskFormModal({ projectId, task, onClose }) {
                 <p className="text-[10px] leading-4 text-slate-400">Changes use ERPNext’s assignment API and will also appear in ERPNext Desk.</p>
               </div>
 
+              </fieldset>
+
               {isEdit && <TaskActivityPanel taskId={task.name} />}
 
-              {isEdit && <TaskDependenciesPanel taskId={task.name} projectId={projectId} />}
+              {isEdit && canWrite && <TaskDependenciesPanel taskId={task.name} projectId={projectId} />}
 
-              {isEdit && <TaskTimePanel taskId={task.name} projectId={projectId} />}
+              {isEdit && canWrite && <TaskTimePanel taskId={task.name} projectId={projectId} />}
 
               <footer className="mt-auto flex justify-end gap-2 border-t border-slate-100 pt-5">
                 <button type="button" onClick={onClose} disabled={isPending} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-                <button type="submit" disabled={isPending} className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 disabled:opacity-60">
+                <button type="submit" disabled={isPending || !canWrite} className="inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 disabled:opacity-60">
                   {isPending && <Loader2 size={14} className="animate-spin" />}
-                  {isPending ? "Saving…" : isEdit ? "Save changes" : "Create task"}
+                  {isPending ? "Saving…" : !canWrite ? "Read only" : isEdit ? "Save changes" : "Create task"}
                 </button>
               </footer>
             </form>

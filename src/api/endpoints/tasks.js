@@ -117,7 +117,7 @@ export async function getTaskActivity(taskId) {
     params: { doctype: "Task", name: taskId },
   });
   const info = data.message ?? data;
-  return { comments: info.comments ?? [], communications: info.communications ?? [], versions: info.versions ?? [], attachments: info.attachments ?? [] };
+  return { comments: info.comments ?? [], communications: info.communications ?? [], versions: info.versions ?? [], attachments: info.attachments ?? [], permissions: info.permissions ?? null };
 }
 
 export async function addTaskComment(taskId, content) {
