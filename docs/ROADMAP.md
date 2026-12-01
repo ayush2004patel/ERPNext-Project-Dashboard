@@ -50,7 +50,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 **Goal:** add context needed to plan and coordinate delivery.
 
-- [ ] Project members and roles. Team workload view is complete; role editing remains planned.
+- [ ] Project members and roles. ERPNext member and attachment-access management is complete; custom per-project roles require an ERPNext custom field or permission design.
 - [x] Milestones.
 - [x] Calendar view.
 - [x] Timeline/Gantt view.

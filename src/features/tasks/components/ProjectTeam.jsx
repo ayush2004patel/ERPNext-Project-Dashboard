@@ -1,6 +1,10 @@
 import { isPast, isToday, isValid, parseISO } from "date-fns";
-import { AlertTriangle, CircleUserRound, ListChecks, Mail, Users } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AlertTriangle, CircleUserRound, ListChecks, Loader2, Mail, Paperclip, Plus, Trash2, Users } from "lucide-react";
 import { getAssigneeDisplayName, getTaskAssignees } from "@/lib/assignments";
+import { useProjectPermissions, useUpdateProject } from "@/hooks/useProjects";
+import { useAssignableUsers } from "@/hooks/useSystem";
+import { useToast } from "@/hooks/useToast";
 
 function initials(value = "") {
   return getAssigneeDisplayName(value).split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
@@ -13,7 +17,17 @@ function isOverdue(task) {
 }
 
 export default function ProjectTeam({ project, tasks, onEditTask }) {
-  const projectUsers = Array.isArray(project?.users) ? project.users : [];
+  const projectUsers = useMemo(() => Array.isArray(project?.users) ? project.users : [], [project]);
+  const [selectedUser, setSelectedUser] = useState("");
+  const usersQuery = useAssignableUsers();
+  const permissionsQuery = useProjectPermissions(project?.name);
+  const updateProject = useUpdateProject();
+  const toast = useToast();
+  const canManageMembers = !permissionsQuery.data || Boolean(permissionsQuery.data.write);
+  const availableUsers = useMemo(() => {
+    const memberIds = new Set(projectUsers.map((entry) => entry.user || entry.email));
+    return (usersQuery.data ?? []).filter((user) => !memberIds.has(user.name));
+  }, [projectUsers, usersQuery.data]);
   const people = new Map();
 
   projectUsers.forEach((entry) => {
@@ -29,6 +43,32 @@ export default function ProjectTeam({ project, tasks, onEditTask }) {
   const assignedCount = tasks.filter((task) => getTaskAssignees(task).length > 0).length;
   const unassigned = tasks.filter((task) => getTaskAssignees(task).length === 0);
 
+  function saveMembers(users, successMessage) {
+    if (!project?.name || !canManageMembers) return;
+    updateProject.mutate({ projectId: project.name, payload: { users } }, {
+      onSuccess: () => toast.success("Project team updated", successMessage),
+      onError: (error) => toast.error("Team could not be updated", error?.message ?? "Check your ERPNext permissions and try again."),
+    });
+  }
+
+  function addMember() {
+    const user = (usersQuery.data ?? []).find((entry) => entry.name === selectedUser);
+    if (!user) return;
+    saveMembers([...projectUsers, { user: user.name, email: user.name, full_name: user.full_name, view_attachments: 1 }], `${user.full_name || user.name} was added in ERPNext.`);
+    setSelectedUser("");
+  }
+
+  function removeMember(userId) {
+    saveMembers(projectUsers.filter((entry) => (entry.user || entry.email) !== userId), `${getAssigneeDisplayName(userId)} was removed from the project.`);
+  }
+
+  function toggleAttachmentAccess(userId) {
+    const users = projectUsers.map((entry) => (entry.user || entry.email) === userId
+      ? { ...entry, view_attachments: Number(entry.view_attachments) ? 0 : 1 }
+      : entry);
+    saveMembers(users, "Member access was updated in ERPNext.");
+  }
+
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -36,6 +76,31 @@ export default function ProjectTeam({ project, tasks, onEditTask }) {
         <div className="surface-card flex items-center gap-4 p-4"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><ListChecks size={17} /></span><div><p className="font-display text-xl font-bold text-slate-900">{assignedCount}</p><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Assigned tasks</p></div></div>
         <div className="surface-card flex items-center gap-4 p-4"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><CircleUserRound size={17} /></span><div><p className="font-display text-xl font-bold text-slate-900">{unassigned.length}</p><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Unassigned</p></div></div>
       </div>
+
+      <section className="surface-card overflow-hidden">
+        <header className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="text-sm font-bold text-slate-800">ERPNext project members</h2><p className="mt-1 text-xs text-slate-400">Membership and file access are saved directly on the Project document.</p></div>
+          {canManageMembers ? <div className="flex min-w-0 gap-2 sm:w-[28rem]">
+            <select value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} disabled={usersQuery.isPending || updateProject.isPending} className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20">
+              <option value="">{usersQuery.isPending ? "Loading users…" : "Select an ERPNext user"}</option>
+              {availableUsers.map((user) => <option key={user.name} value={user.name}>{user.full_name || user.name} ({user.name})</option>)}
+            </select>
+            <button type="button" onClick={addMember} disabled={!selectedUser || updateProject.isPending} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 text-xs font-bold text-white hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40">{updateProject.isPending ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />} Add</button>
+          </div> : <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">Read only</span>}
+        </header>
+        {usersQuery.isError && <p className="border-b border-amber-100 bg-amber-50 px-5 py-3 text-xs text-amber-700">ERPNext did not allow access to the User list. Existing project members are still shown below.</p>}
+        {projectUsers.length ? <div className="divide-y divide-slate-100">
+          {projectUsers.map((entry) => {
+            const id = entry.user || entry.email || entry.name;
+            return <div key={id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[10px] font-bold text-indigo-600">{initials(entry.full_name || id)}</span>
+              <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-slate-700">{entry.full_name || getAssigneeDisplayName(id)}</p><p className="truncate text-[10px] text-slate-400">{id}</p></div>
+              <label className={`flex items-center gap-2 text-xs font-semibold ${canManageMembers ? "cursor-pointer text-slate-500" : "text-slate-400"}`}><input type="checkbox" checked={Boolean(Number(entry.view_attachments))} disabled={!canManageMembers || updateProject.isPending} onChange={() => toggleAttachmentAccess(id)} className="h-4 w-4 rounded border-slate-300 text-indigo-600" /><Paperclip size={12} /> View attachments</label>
+              {canManageMembers && <button type="button" onClick={() => removeMember(id)} disabled={updateProject.isPending} aria-label={`Remove ${entry.full_name || id}`} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[10px] font-bold uppercase tracking-wider text-rose-500 hover:bg-rose-50 disabled:opacity-40"><Trash2 size={12} /> Remove</button>}
+            </div>;
+          })}
+        </div> : <p className="px-5 py-8 text-center text-xs text-slate-400">No users are explicitly added to this ERPNext project yet.</p>}
+      </section>
 
       {members.length ? <div className="grid gap-4 lg:grid-cols-2">
         {members.map((member) => {
