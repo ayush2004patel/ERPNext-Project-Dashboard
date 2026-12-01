@@ -321,14 +321,14 @@ export default function ProjectBoardPage() {
         </div>
       </motion.div>
 
-      <div className="surface-card flex items-center gap-1 overflow-x-auto p-1.5">
+      <nav aria-label="Project workspace views" className="surface-card flex items-center gap-1 overflow-x-auto p-1.5">
         {WORKSPACE_TABS.map((tab) => {
           const TabIcon = tab.icon;
           const active = tab.view === viewMode;
-          return <button key={tab.label} type="button" disabled={tab.disabled} onClick={() => tab.view && setViewMode(tab.view)} title={tab.disabled ? `${tab.label} is planned` : tab.label} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition", active ? "bg-slate-950 text-white shadow-md" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600", tab.disabled && "cursor-not-allowed opacity-60")}><TabIcon size={14} />{tab.label}</button>;
+          return <button key={tab.label} type="button" aria-current={active ? "page" : undefined} disabled={tab.disabled} onClick={() => tab.view && setViewMode(tab.view)} title={tab.disabled ? `${tab.label} is planned` : tab.label} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition", active ? "bg-slate-950 text-white shadow-md" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600", tab.disabled && "cursor-not-allowed opacity-60")}><TabIcon size={14} />{tab.label}</button>;
         })}
         <span className="ml-auto hidden pr-3 text-[10px] font-medium text-slate-400 sm:block">Project workspace</span>
-      </div>
+      </nav>
 
       {/* ── Column stats pills ── */}
       {["board", "table"].includes(viewMode) && !tasksLoading && tasks.length > 0 && (
@@ -353,16 +353,17 @@ export default function ProjectBoardPage() {
         <div className="relative min-w-0 flex-1">
           <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
+            aria-label="Search project tasks"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search tasks by subject or ID…"
             className="h-10 w-full rounded-xl border-0 bg-slate-50 pl-9 pr-9 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20"
           />
-          {search && <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><X size={14} /></button>}
+          {search && <button type="button" aria-label="Clear task search" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"><X size={14} /></button>}
         </div>
         <div className="relative min-w-44">
           <SlidersHorizontal size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <select value={priority} onChange={(event) => setPriority(event.target.value)} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 pl-9 pr-8 text-sm text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20">
+          <select aria-label="Filter tasks by priority" value={priority} onChange={(event) => setPriority(event.target.value)} className="h-10 w-full appearance-none rounded-xl border-0 bg-slate-50 pl-9 pr-8 text-sm text-slate-600 outline-none focus:ring-2 focus:ring-indigo-500/20">
             <option value="">All priorities</option>
             {priorities.map((value) => <option key={value}>{value}</option>)}
           </select>
@@ -422,6 +423,13 @@ export default function ProjectBoardPage() {
               <p className="mt-3 text-sm font-bold text-slate-700">No matching tasks</p>
               <p className="mt-1 text-xs text-slate-400">Try a different search or priority filter.</p>
               <button type="button" onClick={clearWorkspaceFilters} className="mt-4 text-xs font-bold text-indigo-600">Clear filters</button>
+            </div>
+          ) : tasks.length === 0 ? (
+            <div className="surface-card flex min-h-72 flex-col items-center justify-center p-8 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><ListTodo size={22} /></div>
+              <p className="mt-4 font-display text-base font-bold text-slate-800">Start this project’s task plan</p>
+              <p className="mt-1 max-w-sm text-sm leading-6 text-slate-400">Create the first ERPNext task, then organize it across board, table, calendar, and timeline views.</p>
+              <button type="button" onClick={openCreateTask} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-600"><Plus size={14} /> Create first task</button>
             </div>
           ) : (
           viewMode === "board" ? (

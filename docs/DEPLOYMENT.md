@@ -4,7 +4,7 @@
 2. Use ERPNext session authentication. Never place API secrets in `VITE_*` production variables because browser bundles are public.
 3. Route `/api`, `/files`, and `/private/files` to ERPNext while preserving cookies and CSRF behavior.
 4. Configure the web server to return `index.html` for client-side application routes such as `/projects/:id`.
-5. Run `npm test`, `npm run lint`, and `npm run build` before deployment.
+5. Run `npm run verify:full` and `npm run verify:staging` before deployment.
 6. Verify project/task permissions, private attachment access, session expiry, mobile navigation, and direct URL refreshes in staging.
 7. Enable HTTPS, secure cookies, server access logs, error monitoring, backups, and an ERPNext recovery procedure.
 

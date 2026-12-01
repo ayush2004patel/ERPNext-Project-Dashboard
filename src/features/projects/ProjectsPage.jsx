@@ -355,6 +355,7 @@ export default function ProjectsPage() {
           />
           <input
             type="text"
+            aria-label="Search projects"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search projects…"
@@ -366,6 +367,8 @@ export default function ProjectsPage() {
           />
           {search && (
             <button
+              type="button"
+              aria-label="Clear project search"
               onClick={() => setSearch("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
             >
@@ -377,6 +380,7 @@ export default function ProjectsPage() {
         {/* Status filter */}
         <div className="relative min-w-[160px]">
           <select
+            aria-label="Filter projects by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className={cn(
@@ -412,8 +416,8 @@ export default function ProjectsPage() {
         </AnimatePresence>
         <div className="hidden h-7 w-px bg-slate-200 sm:block" />
         <div className="flex rounded-xl bg-slate-100 p-1">
-          <button type="button" onClick={() => setViewMode("grid")} className={cn("flex h-8 w-8 items-center justify-center rounded-lg", viewMode === "grid" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")} aria-label="Grid view"><Grid3X3 size={14} /></button>
-          <button type="button" onClick={() => setViewMode("table")} className={cn("flex h-8 w-8 items-center justify-center rounded-lg", viewMode === "table" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")} aria-label="Table view"><Rows3 size={14} /></button>
+          <button type="button" onClick={() => setViewMode("grid")} aria-pressed={viewMode === "grid"} className={cn("flex h-8 w-8 items-center justify-center rounded-lg", viewMode === "grid" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")} aria-label="Grid view"><Grid3X3 size={14} /></button>
+          <button type="button" onClick={() => setViewMode("table")} aria-pressed={viewMode === "table"} className={cn("flex h-8 w-8 items-center justify-center rounded-lg", viewMode === "table" ? "bg-white text-indigo-600 shadow-sm" : "text-slate-400")} aria-label="Table view"><Rows3 size={14} /></button>
         </div>
       </div>
 

@@ -6,8 +6,8 @@ This backlog is intentionally more detailed than the roadmap. Update status and 
 
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
-| FND-01 | Reliable ERPNext connection configuration | Critical | In progress |
-| FND-02 | Secure authentication model | Critical | In progress |
+| FND-01 | Reliable ERPNext connection configuration | Critical | Done |
+| FND-02 | Secure authentication model | Critical | Done |
 | FND-03 | Global error boundary and diagnostics | High | Done |
 | FND-04 | Lint, build, and automated test baseline | High | Done |
 | FND-05 | Toast/notification feedback system | High | Done |
@@ -35,7 +35,7 @@ Acceptance criteria:
 | --- | --- | --- | --- |
 | PRJ-01 | Project list filters and pagination | High | Done |
 | PRJ-02 | Project create/edit validation | High | Done |
-| PRJ-03 | Project overview workspace | High | Partially complete |
+| PRJ-03 | Project overview workspace | High | Done |
 | PRJ-04 | Project members and milestones | Medium | Done |
 | PRJ-05 | Project files and activity | Medium | Done |
 
@@ -53,7 +53,7 @@ Acceptance criteria:
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
 | TSK-01 | Kanban status updates | High | Done |
-| TSK-02 | Task create/edit/delete UI | Critical | In progress |
+| TSK-02 | Task create/edit/delete UI | Critical | Done |
 | TSK-03 | Assignment and “My Tasks” | Critical | Done |
 | TSK-04 | Search, filters, and saved views | High | Done |
 | TSK-05 | Table/list view | High | Done |
@@ -86,7 +86,7 @@ Acceptance criteria:
 | --- | --- | --- | --- |
 | ANL-01 | Repair current analytics page | Critical | Done |
 | ANL-02 | Shared date/project/status/priority filters | High | Done |
-| ANL-03 | Workload distribution and capacity | Medium | Partially complete |
+| ANL-03 | Workload distribution and capacity | Medium | Done with ERPNext availability dependency |
 | ANL-04 | Progress and overdue trends | Medium | Done |
 | ANL-05 | Cost, budget, and time reports | Medium | Done |
 | ANL-06 | Data export | Low | Done |
@@ -109,9 +109,9 @@ Acceptance criteria:
 | UX-02 | Notification center | Medium | Done |
 | UX-03 | User menu and preferences | Medium | Done |
 | UX-04 | Mobile workflow improvements | High | Done |
-| UX-05 | Accessibility and keyboard support | High | In progress |
+| UX-05 | Accessibility and keyboard support | High | Implementation done; manual audit pending |
 | UX-06 | Dark mode | Low | Planned |
-| UX-07 | Product-wide design system and visual refresh | High | In progress |
+| UX-07 | Product-wide design system and visual refresh | High | Done |
 
 ## Recommended first development slice
 
