@@ -50,7 +50,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 **Goal:** add context needed to plan and coordinate delivery.
 
-- [ ] Project members and roles. ERPNext member and attachment-access management is complete; custom per-project roles require an ERPNext custom field or permission design.
+- [x] Project members, attachment access, and metadata-driven custom roles when the ERPNext Project User schema provides a role/designation field.
 - [x] Milestones.
 - [x] Calendar view.
 - [x] Timeline/Gantt view.

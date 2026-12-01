@@ -9,6 +9,7 @@ import {
   getProjectActivity,
   addProjectComment,
   uploadProjectFile,
+  getProjectMemberMetadata,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -19,6 +20,7 @@ export const projectKeys = {
   detail: (projectId)  => ["projects", "detail", projectId],
   permissions: (projectId) => ["projects", "permissions", projectId],
   activity: (projectId) => ["projects", "activity", projectId],
+  memberMetadata: () => ["projects", "member-metadata"],
 };
 
 // ─── useProjects ──────────────────────────────────────────────────────────────
@@ -62,6 +64,10 @@ export function useProject(projectId, queryOptions = {}) {
 
 export function useProjectPermissions(projectId, queryOptions = {}) {
   return useQuery({ queryKey: projectKeys.permissions(projectId), queryFn: () => getProjectPermissions(projectId), enabled: Boolean(projectId), staleTime: 30_000, ...queryOptions });
+}
+
+export function useProjectMemberMetadata(queryOptions = {}) {
+  return useQuery({ queryKey: projectKeys.memberMetadata(), queryFn: getProjectMemberMetadata, staleTime: 60 * 60_000, retry: false, ...queryOptions });
 }
 
 export function useProjectActivity(projectId, queryOptions = {}) {

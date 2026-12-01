@@ -14,6 +14,8 @@ Project workspace tabs, search text, and priority filters are stored in the page
 
 The project Activity tab reads ERPNext comments, communications, change history, and attachments. Users with write permission can add project comments and upload private files of up to 10 MB; read-only users can still review accessible history and downloads.
 
+The Team tab manages standard ERPNext Project User membership and attachment access. Standard ERPNext has no per-project role field; when a custom role or designation field exists on Project User, the dashboard detects it from metadata and enables role assignment automatically.
+
 ## Analytics
 
 Filter reports by project, status, priority, and time range. Save frequently used filter combinations as report views or export the filtered task dataset to CSV. Financial values and effort values come from the corresponding ERPNext Project and Task fields.

@@ -1,4 +1,5 @@
 import client from "../client";
+import { normalizeProjectMemberMetadata } from "@/lib/projectMemberMetadata";
 
 // ─── ERPNext field list for Project ──────────────────────────────────────────
 const PROJECT_FIELDS = [
@@ -83,6 +84,11 @@ export async function getProject(projectId) {
 export async function getProjectPermissions(projectId) {
   const { data } = await client.get("/api/method/frappe.desk.form.load.get_docinfo", { params: { doctype: "Project", name: projectId } });
   return (data.message ?? data).permissions ?? null;
+}
+
+export async function getProjectMemberMetadata() {
+  const { data } = await client.get("/api/method/frappe.client.get_meta", { params: { doctype: "Project User" } });
+  return normalizeProjectMemberMetadata(data.message ?? data);
 }
 
 export async function getProjectActivity(projectId) {
