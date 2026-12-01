@@ -1,15 +1,19 @@
+import { useState } from "react";
 import {
+  Accessibility,
   Activity,
   AlertTriangle,
   CheckCircle2,
   KeyRound,
   RefreshCw,
+  Rows3,
   Server,
   UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useConnectionStatus } from "@/hooks/useSystem";
 import { useToast } from "@/hooks/useToast";
+import { getPreferences, savePreferences } from "@/lib/preferences";
 
 function DetailRow({ icon: DetailIcon, label, value }) {
   return (
@@ -25,10 +29,15 @@ function DetailRow({ icon: DetailIcon, label, value }) {
   );
 }
 
+function PreferenceRow({ icon: PreferenceIcon, label, description, checked, onChange }) {
+  return <div className="flex items-center gap-4 border-b border-slate-100 py-4 last:border-0"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><PreferenceIcon size={17} /></span><div className="min-w-0 flex-1"><p className="text-sm font-bold text-slate-700">{label}</p><p className="mt-0.5 text-xs leading-5 text-slate-400">{description}</p></div><button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("relative h-6 w-11 shrink-0 rounded-full transition-colors focus-ring", checked ? "bg-indigo-600" : "bg-slate-200")}><span className={cn("absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform", checked && "translate-x-5")} /></button></div>;
+}
+
 export default function SettingsPage() {
   const { data, isPending, isError, error, refetch, isFetching } =
     useConnectionStatus();
   const toast = useToast();
+  const [preferences, setPreferences] = useState(getPreferences);
 
   const healthy = data?.connected && data?.authenticated;
 
@@ -41,6 +50,13 @@ export default function SettingsPage() {
     } else {
       toast.success("Connection healthy", `Authenticated as ${result.data.user || "an ERPNext user"}.`);
     }
+  }
+
+  function updatePreference(key, value) {
+    const next = { ...preferences, [key]: value };
+    setPreferences(next);
+    savePreferences(next);
+    toast.success("Preference saved", "The display change applies immediately on this browser.");
   }
 
   return (
@@ -119,6 +135,15 @@ export default function SettingsPage() {
             />
           </div>
         )}
+      </section>
+
+      <section className="surface-card overflow-hidden">
+        <div className="border-b border-slate-100 p-6"><h2 className="font-display text-base font-semibold text-slate-800">Display and accessibility</h2><p className="mt-1 text-xs text-slate-400">These preferences are saved locally for this browser.</p></div>
+        <div className="px-6">
+          <PreferenceRow icon={Rows3} label="Compact layout" description="Reduce page spacing to fit more project information on screen." checked={preferences.compact} onChange={(value) => updatePreference("compact", value)} />
+          <PreferenceRow icon={Activity} label="Reduce motion" description="Disable transitions and animations throughout the dashboard." checked={preferences.reduceMotion} onChange={(value) => updatePreference("reduceMotion", value)} />
+          <PreferenceRow icon={Accessibility} label="Higher contrast" description="Strengthen borders, focus indicators, and supporting text contrast." checked={preferences.highContrast} onChange={(value) => updatePreference("highContrast", value)} />
+        </div>
       </section>
 
       <aside className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs leading-5 text-indigo-700">

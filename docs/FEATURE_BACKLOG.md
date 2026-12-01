@@ -106,9 +106,9 @@ Acceptance criteria:
 | --- | --- | --- | --- |
 | UX-01 | Functional global search | Medium | Done |
 | UX-02 | Notification center | Medium | Done |
-| UX-03 | User menu and preferences | Medium | In progress |
+| UX-03 | User menu and preferences | Medium | Done |
 | UX-04 | Mobile workflow improvements | High | Planned |
-| UX-05 | Accessibility and keyboard support | High | Planned |
+| UX-05 | Accessibility and keyboard support | High | In progress |
 | UX-06 | Dark mode | Low | Planned |
 | UX-07 | Product-wide design system and visual refresh | High | In progress |
 

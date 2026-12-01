@@ -83,7 +83,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 - [ ] Secure production authentication and deployment configuration.
 - [ ] Route-level code splitting and performance budgets.
-- [ ] Accessibility audit and fixes.
+- [ ] Accessibility audit and fixes. Global focus visibility, reduced-motion support, and contrast preferences are complete.
 - [ ] Responsive/mobile workflow audit.
 - [ ] End-to-end tests for critical journeys.
 - [ ] Logging, monitoring, and API diagnostics.

@@ -58,8 +58,36 @@
       radial-gradient(circle at 85% -10%, rgba(99, 102, 241, 0.08), transparent 28rem),
       linear-gradient(180deg, #f8faff 0%, #f6f8fc 100%);
   }
+  :focus-visible {
+    outline: 2px solid rgb(79 70 229);
+    outline-offset: 2px;
+  }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
+  }
+}
+
+.compact-ui #main-content > div {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+.high-contrast .surface-card { border-color: rgb(148 163 184 / 0.8); }
+.high-contrast .text-slate-400 { color: rgb(71 85 105); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
