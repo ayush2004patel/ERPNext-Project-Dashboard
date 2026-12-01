@@ -34,8 +34,10 @@ import TaskCalendar from "./components/TaskCalendar";
 import TaskTimeline from "./components/TaskTimeline";
 import ProjectTeam from "./components/ProjectTeam";
 import ProjectActivity from "./components/ProjectActivity";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
+  const dialogRef = useDialogFocus(Boolean(task), onCancel);
   if (!task) return null;
 
   return (
@@ -47,11 +49,11 @@ function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
         className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
       />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <section ref={dialogRef} tabIndex="-1" role="dialog" aria-modal="true" aria-labelledby="delete-task-title" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50">
             <Trash2 size={19} className="text-rose-500" />
           </div>
-          <h2 className="mt-4 font-display text-lg font-semibold text-slate-800">Delete task?</h2>
+          <h2 id="delete-task-title" className="mt-4 font-display text-lg font-semibold text-slate-800">Delete task?</h2>
           <p className="mt-1.5 text-sm leading-6 text-slate-500">
             <strong className="text-slate-700">{task.subject}</strong> will be permanently deleted from ERPNext.
           </p>

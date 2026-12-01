@@ -83,7 +83,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 - [ ] Secure production authentication and deployment configuration. Session-expiry recovery and a hardened same-origin proxy example are complete; the target environment still needs configuration.
 - [x] Route-level code splitting and automated performance budgets.
-- [ ] Accessibility audit and fixes. Global focus visibility, reduced-motion support, and contrast preferences are complete.
+- [ ] Accessibility audit and fixes. Focus management, keyboard navigation, reduced motion, contrast preferences, and a production test checklist are complete; assistive-technology verification remains.
 - [x] Responsive/mobile workflow audit for navigation and task list workflows.
 - [ ] End-to-end tests for critical journeys.
 - [x] Client API diagnostics, structured errors, retry policy, and production monitoring guidance.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, FolderKanban, Calendar, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { useUpdateProject } from "@/hooks/useProjects";
 import { useProjectPermissions } from "@/hooks/useProjects";
 import { useToast } from "@/hooks/useToast";
 import { validateProject } from "@/lib/projectValidation";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 // ─── Field components ─────────────────────────────────────────────────────────
 function Label({ htmlFor, children, required }) {
@@ -110,14 +111,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
   const isPending = creating || updating;
   const canWrite = !isEdit || !permissionsQuery.data || Boolean(permissionsQuery.data.write);
   const formDisabled = isPending || !canWrite;
-
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [open, onClose]);
+  const dialogRef = useDialogFocus(open, onClose);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -179,6 +173,8 @@ export default function ProjectFormModal({ open, onClose, project }) {
           {/* ── Panel ── */}
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
+              ref={dialogRef}
+              tabIndex="-1"
               key="panel"
               role="dialog"
               aria-modal="true"

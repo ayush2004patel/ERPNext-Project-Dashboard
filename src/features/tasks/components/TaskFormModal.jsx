@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, Check, FileText, Loader2, ListChecks, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { getTaskAssignees } from "@/lib/assignments";
 import TaskActivityPanel from "./TaskActivityPanel";
 import TaskDependenciesPanel from "./TaskDependenciesPanel";
 import TaskTimePanel from "./TaskTimePanel";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 function initialForm(task) {
   return {
@@ -71,14 +72,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   const canWrite = !isEdit || !accessQuery.data?.permissions || Boolean(accessQuery.data.permissions.write);
   const statuses = [...new Set([...(metadataQuery.data?.statuses ?? ["Open", "Working", "Pending Review", "Completed", "Cancelled"]), form.status].filter(Boolean))];
   const priorities = [...new Set([...(metadataQuery.data?.priorities ?? ["Low", "Medium", "High", "Urgent"]), form.priority].filter(Boolean))];
-
-  useEffect(() => {
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape" && !isPending) onClose();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [isPending, onClose]);
+  const dialogRef = useDialogFocus(true, () => { if (!isPending) onClose(); });
 
   function change(event) {
     const { name, value, type, checked } = event.target;
@@ -156,6 +150,8 @@ export default function TaskFormModal({ projectId, task, onClose }) {
         />
         <div className="pointer-events-none fixed inset-0 z-50 flex justify-end">
           <motion.section
+            ref={dialogRef}
+            tabIndex="-1"
             role="dialog"
             aria-modal="true"
             aria-labelledby="task-form-title"

@@ -5,6 +5,7 @@ import { CheckCircle2, ChevronRight, Command, FileCheck2, FolderKanban, Loader2,
 import { cn } from "@/lib/utils";
 import { useProjects } from "@/hooks/useProjects";
 import { useTasks } from "@/hooks/useTasks";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 export default function GlobalSearch() {
   const [open, setOpen] = useState(false);
@@ -18,6 +19,7 @@ export default function GlobalSearch() {
   const tasks = (tasksQuery.data?.data ?? []).filter((task) => !normalized || task.subject?.toLowerCase().includes(normalized) || task.name?.toLowerCase().includes(normalized) || task.project?.toLowerCase().includes(normalized)).slice(0, 7);
   const loading = projectsQuery.isPending || tasksQuery.isPending;
   const close = () => { setOpen(false); setQuery(""); };
+  const dialogRef = useDialogFocus(open, close);
   const openResult = (path) => { close(); navigate(path); };
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function GlobalSearch() {
 
   return <div className="relative hidden sm:block">
     <button type="button" onClick={() => setOpen(true)} className="flex h-10 w-56 items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 text-sm text-slate-400 transition hover:border-indigo-200 hover:bg-white lg:w-72"><Search size={15} /><span className="truncate">Search workspace</span><span className="ml-auto flex items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400"><Command size={9} />K</span></button>
-    <AnimatePresence>{open && <><motion.button type="button" aria-label="Close search" className="fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} /><motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.98 }} className="fixed left-1/2 top-24 z-50 w-[min(92vw,600px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/15">
+    <AnimatePresence>{open && <><motion.button type="button" aria-label="Close search" className="fixed inset-0 z-40 bg-slate-950/20 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} /><motion.div ref={dialogRef} tabIndex="-1" role="dialog" aria-modal="true" aria-label="Search projects and tasks" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.98 }} className="fixed left-1/2 top-24 z-50 w-[min(92vw,600px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/15">
       <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3"><Search size={18} className="text-indigo-500" /><input ref={inputRef} autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search projects and tasks…" className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400" />{query && <button type="button" onClick={() => setQuery("")}><X size={15} className="text-slate-400" /></button>}</div>
       <div className="max-h-[min(65vh,520px)] overflow-y-auto p-2">{loading ? <div className="flex items-center justify-center gap-2 py-14 text-sm text-slate-400"><Loader2 size={16} className="animate-spin" /> Searching ERPNext…</div> : projectsQuery.isError || tasksQuery.isError ? <div className="p-8 text-center"><p className="text-sm font-semibold text-rose-600">Search could not load ERPNext data</p><p className="mt-1 text-xs text-slate-400">Check the connection and your read permissions.</p></div> : <>
         <div className="px-2 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Projects · {projects.length}</div>

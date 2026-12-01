@@ -75,6 +75,7 @@ export default function TaskCard({
         className={cn(
           "group relative flex flex-col gap-3 rounded-xl border bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
           "cursor-grab active:cursor-grabbing",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
           isDragging
             ? "border-indigo-300 shadow-xl shadow-indigo-100/60 ring-2 ring-indigo-400/30"
             : "border-slate-200/80 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-100/40",
@@ -86,7 +87,7 @@ export default function TaskCard({
           type="button"
           aria-label={`Drag ${task.subject}`}
           onClick={(event) => event.stopPropagation()}
-          className="absolute left-0 top-0 flex h-full w-5 flex-col items-center justify-center rounded-l-xl text-slate-300 opacity-0 transition-opacity hover:text-indigo-400 group-hover:opacity-100"
+          className="absolute left-0 top-0 flex h-full w-5 flex-col items-center justify-center rounded-l-xl text-slate-300 opacity-0 transition-opacity hover:text-indigo-400 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
           {...attributes}
           {...listeners}
         >
@@ -117,7 +118,7 @@ export default function TaskCard({
               <button
                 type="button"
                 onClick={(event) => { event.stopPropagation(); onEdit(task); }}
-                className="rounded p-1 text-slate-300 opacity-0 hover:bg-indigo-50 hover:text-indigo-500 group-hover:opacity-100"
+                className="rounded p-1 text-slate-300 opacity-0 hover:bg-indigo-50 hover:text-indigo-500 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
                 aria-label={`Edit ${task.subject}`}
               >
                 <Pencil size={12} />
@@ -127,7 +128,7 @@ export default function TaskCard({
               <button
                 type="button"
                 onClick={(event) => { event.stopPropagation(); onDelete(task); }}
-                className="rounded p-1 text-slate-300 opacity-0 hover:bg-rose-50 hover:text-rose-500 group-hover:opacity-100"
+                className="rounded p-1 text-slate-300 opacity-0 hover:bg-rose-50 hover:text-rose-500 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
                 aria-label={`Delete ${task.subject}`}
               >
                 <Trash2 size={12} />

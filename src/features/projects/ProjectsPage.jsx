@@ -26,6 +26,7 @@ import { useProjectPermissions } from "@/hooks/useProjects";
 import { useToast } from "@/hooks/useToast";
 import ProjectCard      from "./components/ProjectCard";
 import ProjectFormModal from "./components/ProjectFormModal";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 
 // ─── Status options ────────────────────────────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -150,6 +151,7 @@ function EmptyState({ filtered, onReset, onCreate }) {
 
 // ─── DeleteConfirmModal ───────────────────────────────────────────────────────
 function DeleteConfirmModal({ project, onConfirm, onCancel, isPending, checkingPermission, canDelete }) {
+  const dialogRef = useDialogFocus(Boolean(project), onCancel);
   return (
     <AnimatePresence>
       {project && (
@@ -164,6 +166,11 @@ function DeleteConfirmModal({ project, onConfirm, onCancel, isPending, checkingP
           />
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
+              ref={dialogRef}
+              tabIndex="-1"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-project-title"
               key="del-panel"
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -174,7 +181,7 @@ function DeleteConfirmModal({ project, onConfirm, onCancel, isPending, checkingP
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50">
                 <AlertTriangle size={20} className="text-rose-500" />
               </div>
-              <h3 className="font-display text-base font-semibold text-slate-800">
+              <h3 id="delete-project-title" className="font-display text-base font-semibold text-slate-800">
                 Delete Project?
               </h3>
               <p className="mt-1.5 text-sm text-slate-500">

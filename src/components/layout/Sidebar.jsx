@@ -59,7 +59,7 @@ function NavItem({ item, collapsed, onNavigate }) {
           </AnimatePresence>
           {isActive && !collapsed && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-500" />}
           {collapsed && (
-            <span className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100">
+            <span className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               {item.label}
             </span>
           )}
