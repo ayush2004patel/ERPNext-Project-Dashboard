@@ -6,6 +6,7 @@ import { useCreateProject } from "@/hooks/useProjects";
 import { useUpdateProject } from "@/hooks/useProjects";
 import { useProjectPermissions } from "@/hooks/useProjects";
 import { useToast } from "@/hooks/useToast";
+import { validateProject } from "@/lib/projectValidation";
 
 // ─── Field components ─────────────────────────────────────────────────────────
 function Label({ htmlFor, children, required }) {
@@ -70,15 +71,11 @@ function ErrorText({ children }) {
 const EMPTY = {
   project_name:       "",
   status:             "Open",
+  priority:           "Medium",
+  expected_start_date: "",
   expected_end_date:  "",
+  notes:              "",
 };
-
-function validate(form) {
-  const errors = {};
-  if (!form.project_name.trim())
-    errors.project_name = "Project name is required.";
-  return errors;
-}
 
 // ─── ProjectFormModal ─────────────────────────────────────────────────────────
 /**
@@ -95,7 +92,10 @@ export default function ProjectFormModal({ open, onClose, project }) {
       ? {
           project_name: project.project_name ?? "",
           status: project.status ?? "Open",
+          priority: project.priority ?? "Medium",
+          expected_start_date: project.expected_start_date ?? "",
           expected_end_date: project.expected_end_date ?? "",
+          notes: project.notes ?? "",
         }
       : EMPTY
   );
@@ -129,7 +129,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
   function handleSubmit(e) {
     e.preventDefault();
     if (!canWrite) return;
-    const validationErrors = validate(form);
+    const validationErrors = validateProject(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -138,7 +138,10 @@ export default function ProjectFormModal({ open, onClose, project }) {
     const payload = {
       project_name:      form.project_name.trim(),
       status:            form.status,
-      ...(form.expected_end_date && { expected_end_date: form.expected_end_date }),
+      priority:          form.priority,
+      expected_start_date: form.expected_start_date || null,
+      expected_end_date: form.expected_end_date || null,
+      notes:             form.notes.trim(),
     };
 
     const callbacks = {
@@ -185,7 +188,7 @@ export default function ProjectFormModal({ open, onClose, project }) {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
               className={cn(
-                "relative w-full max-w-md overflow-hidden",
+                "relative max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto",
                 "rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20"
               )}
             >
@@ -286,8 +289,15 @@ export default function ProjectFormModal({ open, onClose, project }) {
                     </Select>
                   </FieldGroup>
 
-                  {/* Expected End Date */}
                   <FieldGroup>
+                    <Label htmlFor="priority"><span className="flex items-center gap-1.5"><Tag size={11} />Priority</span></Label>
+                    <Select id="priority" name="priority" value={form.priority} onChange={handleChange} disabled={formDisabled}><option>Low</option><option>Medium</option><option>High</option></Select>
+                  </FieldGroup>
+
+                  <div className="grid gap-4 sm:grid-cols-2"><FieldGroup>
+                    <Label htmlFor="expected_start_date"><span className="flex items-center gap-1.5"><Calendar size={11} />Expected Start</span></Label>
+                    <Input id="expected_start_date" name="expected_start_date" type="date" value={form.expected_start_date} onChange={handleChange} disabled={formDisabled} />
+                  </FieldGroup><FieldGroup>
                     <Label htmlFor="expected_end_date">
                       <span className="flex items-center gap-1.5">
                         <Calendar size={11} />
@@ -301,8 +311,12 @@ export default function ProjectFormModal({ open, onClose, project }) {
                       value={form.expected_end_date}
                       onChange={handleChange}
                       disabled={formDisabled}
+                      className={errors.expected_end_date ? "border-rose-300" : ""}
                     />
-                  </FieldGroup>
+                    <ErrorText>{errors.expected_end_date}</ErrorText>
+                  </FieldGroup></div>
+
+                  <FieldGroup><Label htmlFor="notes">Project notes</Label><textarea id="notes" name="notes" rows="4" value={form.notes} onChange={handleChange} disabled={formDisabled} placeholder="Scope, goals, or delivery notes…" className={cn("w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-400 focus:bg-white focus:ring-2 focus:ring-indigo-500/20", errors.notes && "border-rose-300")} /><div className="flex justify-between"><ErrorText>{errors.notes}</ErrorText><span className="ml-auto text-[10px] text-slate-400">{form.notes.length}/2000</span></div></FieldGroup>
                 </div>
 
                 {/* Footer actions */}

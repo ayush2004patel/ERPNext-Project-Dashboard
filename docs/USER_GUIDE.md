@@ -8,6 +8,8 @@ Use the sidebar for Overview, Projects, My Tasks, Analytics, and Settings. On mo
 
 Open a project to use its overview, board, task table, calendar, timeline, and team views. Task and project updates are written to ERPNext. Available create, edit, delete, assignment, membership, attachment, comment, dependency, and time-entry actions depend on the signed-in ERPNext user’s permissions.
 
+The Projects portfolio uses ERPNext-backed pagination and count totals. Its search, status, page, and grid/table selection are stored in the URL, so filtered portfolio pages survive refreshes and can be shared.
+
 Project workspace tabs, search text, and priority filters are stored in the page URL, so a filtered board or a specific project tab can be bookmarked and shared. My Tasks filters can be named and saved in the current browser.
 
 ## Analytics

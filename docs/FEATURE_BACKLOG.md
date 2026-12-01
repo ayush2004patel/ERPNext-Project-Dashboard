@@ -33,8 +33,8 @@ Acceptance criteria:
 
 | ID | Feature | Priority | Status |
 | --- | --- | --- | --- |
-| PRJ-01 | Project list filters and pagination | High | Partially complete |
-| PRJ-02 | Project create/edit validation | High | Partially complete |
+| PRJ-01 | Project list filters and pagination | High | Done |
+| PRJ-02 | Project create/edit validation | High | Done |
 | PRJ-03 | Project overview workspace | High | Partially complete |
 | PRJ-04 | Project members and milestones | Medium | Done |
 | PRJ-05 | Project files and activity | Medium | Planned |

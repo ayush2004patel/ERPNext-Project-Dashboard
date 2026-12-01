@@ -48,19 +48,21 @@ export async function getProjects({
   if (status) filters.push(["status", "=", status]);
   if (search) filters.push(["project_name", "like", `%${search}%`]);
 
-  const { data } = await client.get("/api/resource/Project", {
-    params: {
+  const requestParams = {
       fields: `["${PROJECT_FIELDS.split(",").join('","')}"]`,
       filters: filters.length ? JSON.stringify(filters) : undefined,
       limit_page_length: limit,
       limit_start: offset,
       order_by: orderBy,
-    },
-  });
+  };
+  const [{ data }, countResponse] = await Promise.all([
+    client.get("/api/resource/Project", { params: requestParams }),
+    client.get("/api/method/frappe.client.get_count", { params: { doctype: "Project", filters: requestParams.filters } }),
+  ]);
 
   return {
     data: data.data ?? [],
-    total_count: data.total_count ?? data.data?.length ?? 0,
+    total_count: Number(countResponse.data?.message ?? data.data?.length ?? 0),
   };
 }
 

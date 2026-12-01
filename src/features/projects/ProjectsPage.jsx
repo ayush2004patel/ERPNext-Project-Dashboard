@@ -1,5 +1,5 @@
-import { useState, useMemo, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { useState, useMemo, useCallback, useDeferredValue } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
@@ -16,6 +16,8 @@ import {
   TrendingUp,
   Pencil,
   Trash2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProjects }      from "@/hooks/useProjects";
@@ -32,6 +34,7 @@ const STATUS_OPTIONS = [
   { value: "Completed",  label: "Completed"    },
   { value: "Cancelled",  label: "Cancelled"    },
 ];
+const PAGE_SIZE = 24;
 
 // ─── Skeleton grid ─────────────────────────────────────────────────────────────
 function ProjectCardSkeleton() {
@@ -208,12 +211,26 @@ function DeleteConfirmModal({ project, onConfirm, onCancel, isPending, checkingP
 
 // ─── ProjectsPage ─────────────────────────────────────────────────────────────
 export default function ProjectsPage() {
-  const [search,        setSearch]        = useState("");
-  const [statusFilter,  setStatusFilter]  = useState("");
+  const [params, setParams] = useSearchParams();
+  const search = params.get("search") || "";
+  const statusFilter = params.get("status") || "";
+  const viewMode = params.get("view") === "table" ? "table" : "grid";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const deferredSearch = useDeferredValue(search);
   const [modalOpen,     setModalOpen]     = useState(false);
   const [editProject,   setEditProject]   = useState(null);   // project to edit
   const [deleteTarget,  setDeleteTarget]  = useState(null);   // project to delete
-  const [viewMode, setViewMode] = useState("grid");
+
+  const updateParam = useCallback((key, value, resetPage = false) => setParams((current) => {
+    const next = new URLSearchParams(current);
+    if (value && !(key === "view" && value === "grid")) next.set(key, String(value)); else next.delete(key);
+    if (resetPage) next.delete("page");
+    return next;
+  }, { replace: true }), [setParams]);
+  const setSearch = (value) => updateParam("search", value, true);
+  const setStatusFilter = (value) => updateParam("status", value, true);
+  const setViewMode = (value) => updateParam("view", value);
+  const setPage = (value) => updateParam("page", value > 1 ? value : "");
 
   // Fetch all projects (client-side filter for instant search UX)
   const {
@@ -221,38 +238,28 @@ export default function ProjectsPage() {
     isPending: loading,
     isError,
     error,
-  } = useProjects({ limit: 200 });
+  } = useProjects({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, status: statusFilter, search: deferredSearch });
+  const portfolioQuery = useProjects({ limit: 500 });
 
   const { mutate: deleteProject, isPending: deleting } = useDeleteProject();
   const deletePermissions = useProjectPermissions(deleteTarget?.name);
   const toast = useToast();
 
   const allProjects = useMemo(() => projectsData?.data ?? [], [projectsData]);
-
-  // ── Client-side filtering ──────────────────────────────────────────────────
-  const filtered = useMemo(() => {
-    let list = allProjects;
-    if (statusFilter)
-      list = list.filter((p) => p.status === statusFilter);
-    if (search.trim())
-      list = list.filter((p) =>
-        (p.project_name || p.name)
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      );
-    return list;
-  }, [allProjects, search, statusFilter]);
+  const portfolioProjects = useMemo(() => portfolioQuery.data?.data ?? [], [portfolioQuery.data]);
+  const totalCount = projectsData?.total_count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   const isFiltered = Boolean(search || statusFilter);
   const portfolio = useMemo(() => {
-    const open = allProjects.filter((project) => project.status === "Open").length;
-    const completed = allProjects.filter((project) => project.status === "Completed").length;
-    const avgProgress = allProjects.length
-      ? Math.round(allProjects.reduce((sum, project) => sum + (project.percent_complete ?? 0), 0) / allProjects.length)
+    const open = portfolioProjects.filter((project) => project.status === "Open").length;
+    const completed = portfolioProjects.filter((project) => project.status === "Completed").length;
+    const avgProgress = portfolioProjects.length
+      ? Math.round(portfolioProjects.reduce((sum, project) => sum + (project.percent_complete ?? 0), 0) / portfolioProjects.length)
       : 0;
-    const dueSoon = allProjects.filter((project) => project.expected_end_date && project.status !== "Completed").length;
+    const dueSoon = portfolioProjects.filter((project) => project.expected_end_date && project.status !== "Completed").length;
     return { open, completed, avgProgress, dueSoon };
-  }, [allProjects]);
+  }, [portfolioProjects]);
 
   const handleOpenCreate = useCallback(() => {
     setEditProject(null);
@@ -270,9 +277,8 @@ export default function ProjectsPage() {
   }, []);
 
   const handleReset = useCallback(() => {
-    setSearch("");
-    setStatusFilter("");
-  }, []);
+    setParams((current) => { const next = new URLSearchParams(current); next.delete("search"); next.delete("status"); next.delete("page"); return next; }, { replace: true });
+  }, [setParams]);
 
   const handleDeleteProject = useCallback(() => {
     if (!deleteTarget || !deletePermissions.data?.delete) return;
@@ -297,7 +303,7 @@ export default function ProjectsPage() {
           <p className="mt-1 text-sm text-slate-500">
             {loading
               ? "Loading projects…"
-              : `${allProjects.length} project${allProjects.length !== 1 ? "s" : ""} total`}
+              : `${portfolioQuery.data?.total_count ?? portfolioProjects.length} project${(portfolioQuery.data?.total_count ?? portfolioProjects.length) !== 1 ? "s" : ""} total`}
           </p>
         </div>
 
@@ -407,7 +413,7 @@ export default function ProjectsPage() {
       {/* ── Results summary ── */}
       {!loading && isFiltered && (
         <p className="text-xs text-slate-400">
-          Showing {filtered.length} of {allProjects.length} projects
+          Showing {allProjects.length} of {totalCount} matching projects
         </p>
       )}
 
@@ -415,7 +421,7 @@ export default function ProjectsPage() {
       <div className={cn(viewMode === "grid" && "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4")}>
         {loading
           ? Array.from({ length: 8 }).map((_, i) => <ProjectCardSkeleton key={i} />)
-          : filtered.length === 0
+          : allProjects.length === 0
           ? (
             <EmptyState
               filtered={isFiltered}
@@ -424,8 +430,8 @@ export default function ProjectsPage() {
             />
           )
           : viewMode === "table" ? (
-            <ProjectTable projects={filtered} onEdit={handleOpenEdit} onDelete={setDeleteTarget} />
-          ) : filtered.map((project, i) => (
+            <ProjectTable projects={allProjects} onEdit={handleOpenEdit} onDelete={setDeleteTarget} />
+          ) : allProjects.map((project, i) => (
             <ProjectCard
               key={project.name}
               project={project}
@@ -436,6 +442,8 @@ export default function ProjectsPage() {
           ))
         }
       </div>
+
+      {!loading && totalPages > 1 && <nav aria-label="Project pages" className="surface-card flex items-center justify-between gap-3 p-3"><button type="button" onClick={() => setPage(page - 1)} disabled={page <= 1} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-35"><ChevronLeft size={14} /> Previous</button><span className="text-xs font-semibold text-slate-500">Page {page} of {totalPages} · {totalCount} projects</span><button type="button" onClick={() => setPage(page + 1)} disabled={page >= totalPages} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-35">Next <ChevronRight size={14} /></button></nav>}
 
       {/* ── Create / Edit modal ── */}
       {modalOpen && (
