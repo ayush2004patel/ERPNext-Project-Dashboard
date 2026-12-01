@@ -4,6 +4,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  Bookmark,
   CalendarRange,
   CheckCircle2,
   ChevronDown,
@@ -11,8 +12,10 @@ import {
   FolderKanban,
   Gauge,
   RotateCcw,
+  Save,
   Sparkles,
   TrendingUp,
+  Trash2,
 } from "lucide-react";
 import { isAfter, isPast, parseISO, startOfDay, subDays } from "date-fns";
 import { useProjects } from "@/hooks/useProjects";
@@ -29,6 +32,12 @@ const RANGE_OPTIONS = [
   { value: "30", label: "Last 30 days" },
   { value: "90", label: "Last 90 days" },
 ];
+const SAVED_VIEWS_KEY = "erp-smart-pm.analytics-views";
+
+function loadSavedViews() {
+  try { return JSON.parse(localStorage.getItem(SAVED_VIEWS_KEY) || "[]"); }
+  catch { return []; }
+}
 
 function isOverdue(task) {
   if (!task.exp_end_date || ["Completed", "Cancelled"].includes(task.status)) return false;
@@ -65,6 +74,8 @@ export default function AnalyticsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [rangeFilter, setRangeFilter] = useState("all");
+  const [viewName, setViewName] = useState("");
+  const [savedViews, setSavedViews] = useState(loadSavedViews);
   const projectsQuery = useProjects({ limit: 200 });
   const tasksQuery = useTasks({ limit: 500 });
   const projects = useMemo(() => projectsQuery.data?.data ?? [], [projectsQuery.data]);
@@ -116,6 +127,29 @@ export default function AnalyticsPage() {
   const anyLoading = projectsQuery.isPending || tasksQuery.isPending;
   const resetFilters = () => { setProjectFilter(""); setStatusFilter(""); setPriorityFilter(""); setRangeFilter("all"); };
 
+  function saveView() {
+    const name = viewName.trim();
+    if (!name) return;
+    const view = { id: crypto.randomUUID(), name, projectFilter, statusFilter, priorityFilter, rangeFilter };
+    const next = [...savedViews.filter((item) => item.name.toLowerCase() !== name.toLowerCase()), view];
+    setSavedViews(next);
+    localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(next));
+    setViewName("");
+  }
+
+  function applyView(view) {
+    setProjectFilter(view.projectFilter || "");
+    setStatusFilter(view.statusFilter || "");
+    setPriorityFilter(view.priorityFilter || "");
+    setRangeFilter(view.rangeFilter || "all");
+  }
+
+  function deleteView(id) {
+    const next = savedViews.filter((view) => view.id !== id);
+    setSavedViews(next);
+    localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(next));
+  }
+
   function exportCsv() {
     const escape = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
     const projectNames = new Map(projects.map((project) => [project.name, project.project_name || project.name]));
@@ -143,6 +177,21 @@ export default function AnalyticsPage() {
         <FilterSelect icon={AlertTriangle} label="Priority" value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)}><option value="">All priorities</option>{PRIORITY_OPTIONS.map((priority) => <option key={priority}>{priority}</option>)}</FilterSelect>
         <FilterSelect icon={CalendarRange} label="Time range" value={rangeFilter} onChange={(event) => setRangeFilter(event.target.value)}>{RANGE_OPTIONS.map((range) => <option key={range.value} value={range.value}>{range.label}</option>)}</FilterSelect>
         {hasFilters && <button type="button" onClick={resetFilters} className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50"><RotateCcw size={13} />Reset</button>}
+      </section>
+
+      <section className="surface-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+        <div className="flex min-w-44 items-center gap-2 text-xs font-bold text-slate-600"><Bookmark size={14} className="text-indigo-500" /> Saved report views</div>
+        <div className="flex min-w-0 flex-1 flex-wrap gap-2">
+          {savedViews.map((view) => <div key={view.id} className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50">
+            <button type="button" onClick={() => applyView(view)} className="max-w-48 truncate px-3 py-2 text-xs font-semibold text-slate-600 hover:text-indigo-600">{view.name}</button>
+            <button type="button" onClick={() => deleteView(view.id)} aria-label={`Delete ${view.name} view`} className="border-l border-slate-200 p-2 text-slate-400 hover:text-rose-500"><Trash2 size={12} /></button>
+          </div>)}
+          {!savedViews.length && <span className="py-2 text-xs text-slate-400">No saved views yet</span>}
+        </div>
+        <form onSubmit={(event) => { event.preventDefault(); saveView(); }} className="flex gap-2">
+          <input value={viewName} onChange={(event) => setViewName(event.target.value)} maxLength={40} placeholder="Name current view" aria-label="Saved view name" className="h-10 min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500/20" />
+          <button type="submit" disabled={!viewName.trim()} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 text-xs font-bold text-white hover:bg-indigo-600 disabled:opacity-40"><Save size={13} /> Save</button>
+        </form>
       </section>
 
       <section>

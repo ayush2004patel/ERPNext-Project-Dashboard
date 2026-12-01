@@ -90,6 +90,7 @@ Acceptance criteria:
 | ANL-04 | Progress and overdue trends | Medium | Planned |
 | ANL-05 | Cost, budget, and time reports | Medium | Planned |
 | ANL-06 | Data export | Low | Done |
+| ANL-07 | Saved report views | Medium | Done |
 
 ### ANL-01 — Repair current analytics page
 

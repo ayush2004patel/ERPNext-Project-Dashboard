@@ -72,7 +72,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [ ] Planned versus actual time.
 - [x] Project health scoring with transparent rules.
 - [ ] Cost and budget reporting where permitted.
-- [ ] Saved report views.
+- [x] Saved report views.
 - [x] CSV export; PDF export remains optional.
 
 **Exit criteria:** managers can answer portfolio status, deadline risk, workload, and progress questions from verified ERPNext data.
