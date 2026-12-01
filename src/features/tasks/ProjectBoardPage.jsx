@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -128,12 +128,31 @@ function BoardSkeleton() {
 // ─── ProjectBoardPage ─────────────────────────────────────────────────────────
 export default function ProjectBoardPage() {
   const { id: projectId } = useParams();
+  const [workspaceParams, setWorkspaceParams] = useSearchParams();
   const [formTask, setFormTask] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [deleteTaskTarget, setDeleteTaskTarget] = useState(null);
-  const [search, setSearch] = useState("");
-  const [priority, setPriority] = useState("");
-  const [viewMode, setViewMode] = useState("board");
+  const requestedView = workspaceParams.get("view");
+  const viewMode = WORKSPACE_TABS.some((tab) => tab.view === requestedView) ? requestedView : "board";
+  const search = workspaceParams.get("search") || "";
+  const priority = workspaceParams.get("priority") || "";
+
+  function setWorkspaceValue(key, value) {
+    setWorkspaceParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value && !(key === "view" && value === "board")) next.set(key, value);
+      else next.delete(key);
+      return next;
+    }, { replace: true });
+  }
+  const setSearch = (value) => setWorkspaceValue("search", value);
+  const setPriority = (value) => setWorkspaceValue("priority", value);
+  const setViewMode = (value) => setWorkspaceValue("view", value);
+  const clearWorkspaceFilters = () => setWorkspaceParams((current) => {
+    const next = new URLSearchParams(current);
+    next.delete("search"); next.delete("priority");
+    return next;
+  }, { replace: true });
 
   const {
     data:      project,
@@ -342,7 +361,7 @@ export default function ProjectBoardPage() {
           <ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
         </div>
         {hasFilters && (
-          <button type="button" onClick={() => { setSearch(""); setPriority(""); }} className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-700">
+          <button type="button" onClick={clearWorkspaceFilters} className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-700">
             <X size={13} /> Clear
           </button>
         )}
@@ -392,7 +411,7 @@ export default function ProjectBoardPage() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><Search size={20} /></div>
               <p className="mt-3 text-sm font-bold text-slate-700">No matching tasks</p>
               <p className="mt-1 text-xs text-slate-400">Try a different search or priority filter.</p>
-              <button type="button" onClick={() => { setSearch(""); setPriority(""); }} className="mt-4 text-xs font-bold text-indigo-600">Clear filters</button>
+              <button type="button" onClick={clearWorkspaceFilters} className="mt-4 text-xs font-bold text-indigo-600">Clear filters</button>
             </div>
           ) : (
           viewMode === "board" ? (
