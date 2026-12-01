@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bell, ChevronRight, Menu } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ChevronRight, Menu } from "lucide-react";
 
 const GlobalSearch = lazy(() => import("./GlobalSearch"));
+const NotificationCenter = lazy(() => import("./NotificationCenter"));
 
 const ROUTE_LABELS = {
   "/": "Overview",
@@ -69,10 +69,7 @@ export default function Topbar({ onSidebarToggle }) {
 
       <div className="flex shrink-0 items-center gap-2">
         <Suspense fallback={<div className="hidden h-10 w-56 rounded-xl bg-slate-100 sm:block lg:w-72" />}><GlobalSearch /></Suspense>
-        <button type="button" aria-label="Notifications" className={cn("relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-500 transition hover:border-indigo-200 hover:text-indigo-600", "focus-ring")}>
-          <Bell size={16} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
-        </button>
+        <Suspense fallback={<div className="h-10 w-10 rounded-xl bg-slate-100" />}><NotificationCenter /></Suspense>
         <div className="mx-1 hidden h-7 w-px bg-slate-200 sm:block" />
         <UserBadge />
       </div>
