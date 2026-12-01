@@ -16,6 +16,7 @@ import {
   Sparkles,
   TrendingUp,
   Trash2,
+  WalletCards,
 } from "lucide-react";
 import { isAfter, isPast, parseISO, startOfDay, subDays } from "date-fns";
 import { useProjects } from "@/hooks/useProjects";
@@ -68,6 +69,8 @@ function FilterSelect({ icon: FilterIcon, value, onChange, children, label }) {
 function SectionHeader({ eyebrow, title, subtitle }) {
   return <div><p className="eyebrow">{eyebrow}</p><h2 className="mt-1 font-display text-lg font-bold tracking-tight text-slate-900">{title}</h2><p className="mt-1 text-xs text-slate-400">{subtitle}</p></div>;
 }
+
+const formatAmount = (value) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Number(value || 0));
 
 export default function AnalyticsPage() {
   const [projectFilter, setProjectFilter] = useState("");
@@ -132,6 +135,16 @@ export default function AnalyticsPage() {
   }).filter((project) => project.planned || project.actual).sort((a, b) => Math.abs(b.variance) - Math.abs(a.variance)), [filteredProjects, filteredTasks]);
 
   const effortTotals = useMemo(() => effortReport.reduce((totals, project) => ({ planned: totals.planned + project.planned, actual: totals.actual + project.actual }), { planned: 0, actual: 0 }), [effortReport]);
+
+  const costReport = useMemo(() => filteredProjects.map((project) => {
+    const budget = Number(project.estimated_costing || 0);
+    const actual = Number(project.total_costing_amount || 0);
+    const remaining = budget - actual;
+    const utilization = budget ? Math.round((actual / budget) * 100) : 0;
+    return { ...project, budget, actual, remaining, utilization };
+  }).filter((project) => project.budget || project.actual).sort((a, b) => b.utilization - a.utilization), [filteredProjects]);
+
+  const costTotals = useMemo(() => costReport.reduce((totals, project) => ({ budget: totals.budget + project.budget, actual: totals.actual + project.actual }), { budget: 0, actual: 0 }), [costReport]);
 
   const hasFilters = Boolean(projectFilter || statusFilter || priorityFilter || rangeFilter !== "all");
   const anyLoading = projectsQuery.isPending || tasksQuery.isPending;
@@ -251,6 +264,22 @@ export default function AnalyticsPage() {
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${project.score >= 80 ? "bg-emerald-500" : project.score >= 60 ? "bg-amber-400" : "bg-rose-500"}`} style={{ width: `${project.score}%` }} /></div>
           </article>)}
           {!projectHealth.length && !anyLoading && <div className="surface-card col-span-full p-8 text-center text-xs text-slate-400">No projects match the active filters.</div>}
+        </div>
+      </section>
+
+      <section>
+        <SectionHeader eyebrow="Financial control" title="Budget and project cost" subtitle="Uses ERPNext Project estimated costing and total costing amount; values follow the currency configured in ERPNext" />
+        <div className="mt-4 surface-card overflow-hidden">
+          <div className="grid grid-cols-2 border-b border-slate-100 bg-slate-50/60 sm:grid-cols-3">
+            <div className="p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estimated budget</p><p className="mt-1 text-xl font-bold text-slate-900">{formatAmount(costTotals.budget)}</p></div>
+            <div className="border-l border-slate-100 p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Actual cost</p><p className="mt-1 text-xl font-bold text-slate-900">{formatAmount(costTotals.actual)}</p></div>
+            <div className="col-span-2 border-t border-slate-100 p-4 sm:col-span-1 sm:border-l sm:border-t-0"><p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Remaining</p><p className={`mt-1 text-xl font-bold ${costTotals.actual > costTotals.budget ? "text-rose-600" : "text-emerald-600"}`}>{formatAmount(costTotals.budget - costTotals.actual)}</p></div>
+          </div>
+          {costReport.length ? <div className="divide-y divide-slate-100">{costReport.slice(0, 12).map((project) => <div key={project.name} className="grid gap-3 px-5 py-4 sm:grid-cols-[minmax(12rem,1fr)_2fr_auto] sm:items-center">
+            <div className="min-w-0"><p className="truncate text-xs font-bold text-slate-700">{project.project_name || project.name}</p><p className={`mt-0.5 text-[10px] font-semibold ${project.remaining < 0 ? "text-rose-500" : "text-emerald-600"}`}>{project.remaining < 0 ? `${formatAmount(Math.abs(project.remaining))} over budget` : `${formatAmount(project.remaining)} remaining`}</p></div>
+            <div><div className="mb-1.5 flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400"><span>Budget used</span><span>{project.utilization}%</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${project.utilization > 100 ? "bg-rose-500" : project.utilization >= 80 ? "bg-amber-400" : "bg-emerald-500"}`} style={{ width: `${Math.min(100, project.utilization)}%` }} /></div></div>
+            <div className="flex items-center gap-2 whitespace-nowrap text-xs font-bold text-slate-600"><WalletCards size={13} className="text-indigo-500" />{formatAmount(project.actual)} / {formatAmount(project.budget)}</div>
+          </div>)}</div> : <p className="px-5 py-10 text-center text-xs text-slate-400">No estimated or actual project costing is available for this view.</p>}
         </div>
       </section>
     </div>

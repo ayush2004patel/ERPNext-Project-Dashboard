@@ -71,7 +71,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [ ] Overdue and completion trends.
 - [x] Planned versus actual task time.
 - [x] Project health scoring with transparent rules.
-- [ ] Cost and budget reporting where permitted.
+- [x] Cost and budget reporting where permitted.
 - [x] Saved report views.
 - [x] CSV export; PDF export remains optional.
 
