@@ -54,6 +54,7 @@ export default function ProjectOverview({ project, tasks, onCreateTask, onEditTa
   });
   const progress = Math.min(100, Math.max(0, Number(project?.percent_complete) || (tasks.length ? Math.round(tasks.reduce((sum, task) => sum + (Number(task.progress) || 0), 0) / tasks.length) : 0)));
   const recentTasks = [...tasks].sort((a, b) => String(b.modified || "").localeCompare(String(a.modified || ""))).slice(0, 5);
+  const milestones = tasks.filter((task) => Boolean(Number(task.is_milestone)) || task.is_milestone === true);
   const notes = plainText(project?.notes);
 
   return (
@@ -96,6 +97,8 @@ export default function ProjectOverview({ project, tasks, onCreateTask, onEditTa
       </div>
 
       {notes && <section className="surface-card p-5"><p className="text-sm font-bold text-slate-800">Project notes</p><p className="mt-2 line-clamp-4 text-sm leading-6 text-slate-500">{notes}</p></section>}
+
+      {milestones.length > 0 && <section className="surface-card overflow-hidden"><header className="flex items-center gap-2 border-b border-slate-100 px-5 py-4"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600"><Flag size={14} /></span><div><p className="text-sm font-bold text-slate-800">Project milestones</p><p className="text-[10px] text-slate-400">Key ERPNext delivery checkpoints</p></div></header><div className="divide-y divide-slate-100">{milestones.map((task) => <button key={task.name} type="button" onClick={() => onEditTask(task)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-violet-50/40"><span className={`h-3 w-3 rotate-45 rounded-[3px] ${task.status === "Completed" ? "bg-emerald-500" : "bg-violet-500"}`} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-700">{task.subject}</span><span className="mt-0.5 block text-[10px] text-slate-400">{task.status || "Open"} · {task.exp_end_date ? formatDate(task.exp_end_date) : "No target date"}</span></span><span className="text-xs font-bold text-slate-400">{Number(task.progress) || 0}%</span></button>)}</div></section>}
 
       {overdue.length > 0 && (
         <section className="rounded-2xl border border-rose-100 bg-rose-50/60 p-5">

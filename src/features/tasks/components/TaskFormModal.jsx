@@ -21,6 +21,7 @@ function initialForm(task) {
     exp_end_date: task?.exp_end_date ?? "",
     description: task?.description ?? "",
     parent_task: task?.parent_task ?? "",
+    is_milestone: Boolean(task?.is_milestone),
   };
 }
 
@@ -76,8 +77,8 @@ export default function TaskFormModal({ projectId, task, onClose }) {
   }, [isPending, onClose]);
 
   function change(event) {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setForm((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
     setErrors((current) => ({ ...current, [name]: "" }));
     setServerError("");
   }
@@ -100,6 +101,7 @@ export default function TaskFormModal({ projectId, task, onClose }) {
       exp_end_date: form.exp_end_date || null,
       description: form.description.trim(),
       parent_task: form.parent_task.trim() || null,
+      is_milestone: form.is_milestone ? 1 : 0,
     };
 
     const saveComplete = () => {
@@ -219,6 +221,11 @@ export default function TaskFormModal({ projectId, task, onClose }) {
               <Field label="Parent task ID">
                 <input name="parent_task" value={form.parent_task} onChange={change} disabled={isPending} className={controlClass} placeholder="Optional, for example TASK-00012" />
               </Field>
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 hover:border-violet-200 hover:bg-violet-50/50">
+                <input type="checkbox" name="is_milestone" checked={form.is_milestone} onChange={change} disabled={isPending} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500" />
+                <span><span className="block text-xs font-bold text-slate-700">Project milestone</span><span className="mt-0.5 block text-[10px] leading-4 text-slate-400">Mark this task as a key delivery checkpoint in ERPNext.</span></span>
+              </label>
 
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500"><Users size={12} /> Assignees</span><span className="text-[10px] font-medium text-slate-400">{selectedAssignees.length} selected</span></div>

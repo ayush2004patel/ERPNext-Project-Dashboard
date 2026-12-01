@@ -12,6 +12,7 @@ const TASK_FIELDS = [
   "progress",
   "description",
   "parent_task",
+  "is_milestone",
   "creation",
   "modified",
   "owner",

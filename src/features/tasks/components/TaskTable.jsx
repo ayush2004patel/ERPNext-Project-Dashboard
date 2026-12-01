@@ -1,4 +1,4 @@
-import { AlertCircle, Calendar, Pencil, Trash2, UserRound } from "lucide-react";
+import { AlertCircle, Calendar, Flag, Pencil, Trash2, UserRound } from "lucide-react";
 import { format, isPast, isToday, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { getPrimaryAssignee } from "@/lib/assignments";
@@ -56,7 +56,7 @@ export default function TaskTable({ tasks, onEdit, onDelete }) {
                 <tr key={task.name} onDoubleClick={() => onEdit(task)} className="group transition-colors hover:bg-slate-50/70">
                   <td className="px-5 py-4">
                     <button type="button" onClick={() => onEdit(task)} className="max-w-xs text-left">
-                      <span className="block truncate text-sm font-bold text-slate-800 transition-colors group-hover:text-indigo-700">{task.subject}</span>
+                      <span className="flex items-center gap-1.5 truncate text-sm font-bold text-slate-800 transition-colors group-hover:text-indigo-700">{Boolean(Number(task.is_milestone)) && <Flag size={12} className="shrink-0 text-violet-500" />}{task.subject}</span>
                       <span className="mt-0.5 block font-mono text-[10px] text-slate-400">{task.name}</span>
                     </button>
                   </td>

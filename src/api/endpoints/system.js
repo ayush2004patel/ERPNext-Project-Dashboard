@@ -31,3 +31,8 @@ export async function getAssignableUsers() {
   });
   return data.data ?? [];
 }
+
+export async function logout() {
+  const { data } = await client.post("/api/method/logout");
+  return data.message ?? data;
+}

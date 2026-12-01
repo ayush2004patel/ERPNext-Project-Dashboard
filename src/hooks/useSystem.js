@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { getAssignableUsers, getConnectionStatus } from "@/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getAssignableUsers, getConnectionStatus, logout } from "@/api";
 
 export const systemKeys = {
   connection: ["system", "connection"],
@@ -23,5 +23,18 @@ export function useAssignableUsers(queryOptions = {}) {
     staleTime: 1000 * 60 * 10,
     retry: false,
     ...queryOptions,
+  });
+}
+
+export function useLogout(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: logout,
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ["projects"] });
+      queryClient.removeQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: systemKeys.connection });
+    },
+    ...mutationOptions,
   });
 }

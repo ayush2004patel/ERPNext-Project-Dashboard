@@ -4,6 +4,7 @@ import { ChevronRight, Menu } from "lucide-react";
 
 const GlobalSearch = lazy(() => import("./GlobalSearch"));
 const NotificationCenter = lazy(() => import("./NotificationCenter"));
+const UserMenu = lazy(() => import("./UserMenu"));
 
 const ROUTE_LABELS = {
   "/": "Overview",
@@ -26,20 +27,6 @@ function useBreadcrumbs() {
     });
   }
   return crumbs;
-}
-
-function UserBadge() {
-  const user = "ERPNext User";
-  const initials = user.split(/[.@\s]+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  return (
-    <Link to="/settings" className="flex items-center gap-2.5 rounded-xl p-1.5 pr-2 transition hover:bg-slate-50">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-[10px] font-bold text-white shadow-sm">{initials || "EU"}</span>
-      <span className="hidden min-w-0 lg:block">
-        <span className="block max-w-28 truncate text-xs font-bold text-slate-700">{user.split("@")[0]}</span>
-        <span className="block text-[10px] text-slate-400">ERPNext account</span>
-      </span>
-    </Link>
-  );
 }
 
 export default function Topbar({ onSidebarToggle }) {
@@ -71,7 +58,7 @@ export default function Topbar({ onSidebarToggle }) {
         <Suspense fallback={<div className="hidden h-10 w-56 rounded-xl bg-slate-100 sm:block lg:w-72" />}><GlobalSearch /></Suspense>
         <Suspense fallback={<div className="h-10 w-10 rounded-xl bg-slate-100" />}><NotificationCenter /></Suspense>
         <div className="mx-1 hidden h-7 w-px bg-slate-200 sm:block" />
-        <UserBadge />
+        <Suspense fallback={<div className="h-10 w-10 rounded-xl bg-slate-100" />}><UserMenu /></Suspense>
       </div>
     </header>
   );
