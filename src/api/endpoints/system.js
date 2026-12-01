@@ -36,3 +36,11 @@ export async function logout() {
   const { data } = await client.post("/api/method/logout");
   return data.message ?? data;
 }
+
+export async function getTimeLogSetup(user) {
+  const [employeeResponse, activityResponse] = await Promise.all([
+    client.get("/api/method/frappe.client.get_value", { params: { doctype: "Employee", filters: JSON.stringify({ user_id: user, status: "Active" }), fieldname: JSON.stringify(["name", "employee_name", "company"]) } }),
+    client.get("/api/resource/Activity Type", { params: { fields: JSON.stringify(["name"]), limit_page_length: 200, order_by: "name asc" } }),
+  ]);
+  return { employee: employeeResponse.data?.message ?? null, activityTypes: activityResponse.data?.data ?? [] };
+}

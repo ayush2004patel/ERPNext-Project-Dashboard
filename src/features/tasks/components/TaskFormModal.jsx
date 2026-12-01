@@ -9,6 +9,7 @@ import { getTaskAssignees } from "@/lib/assignments";
 import { TASK_COLUMNS } from "../taskColumns";
 import TaskActivityPanel from "./TaskActivityPanel";
 import TaskDependenciesPanel from "./TaskDependenciesPanel";
+import TaskTimePanel from "./TaskTimePanel";
 
 const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
 
@@ -242,6 +243,8 @@ export default function TaskFormModal({ projectId, task, onClose }) {
               {isEdit && <TaskActivityPanel taskId={task.name} />}
 
               {isEdit && <TaskDependenciesPanel taskId={task.name} projectId={projectId} />}
+
+              {isEdit && <TaskTimePanel taskId={task.name} projectId={projectId} />}
 
               <footer className="mt-auto flex justify-end gap-2 border-t border-slate-100 pt-5">
                 <button type="button" onClick={onClose} disabled={isPending} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>

@@ -139,6 +139,15 @@ export async function uploadTaskFile(taskId, file) {
   return data.message ?? data;
 }
 
+export async function createTaskTimesheet({ employee, company, project, taskId, activityType, fromTime, hours, description }) {
+  const { data } = await client.post("/api/resource/Timesheet", {
+    employee,
+    company,
+    time_logs: [{ activity_type: activityType, from_time: fromTime, hours, project, task: taskId, description }],
+  });
+  return data.data;
+}
+
 // ─── createTask ───────────────────────────────────────────────────────────────
 /**
  * Create a new task.

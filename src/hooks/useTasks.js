@@ -10,6 +10,7 @@ import {
   getTaskActivity,
   addTaskComment,
   uploadTaskFile,
+  createTaskTimesheet,
 } from "@/api";
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -207,6 +208,18 @@ export function useUploadTaskFile(mutationOptions = {}) {
   return useMutation({
     mutationFn: ({ taskId, file }) => uploadTaskFile(taskId, file),
     onSuccess: (_, { taskId }) => queryClient.invalidateQueries({ queryKey: taskKeys.activity(taskId) }),
+    ...mutationOptions,
+  });
+}
+
+export function useCreateTaskTimesheet(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTaskTimesheet,
+    onSuccess: (_, { taskId }) => {
+      queryClient.invalidateQueries({ queryKey: taskKeys.detail(taskId) });
+      queryClient.invalidateQueries({ queryKey: taskKeys.lists() });
+    },
     ...mutationOptions,
   });
 }

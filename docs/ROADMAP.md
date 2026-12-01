@@ -57,7 +57,7 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 - [x] Task dependencies and blocker indicators.
 - [x] ERPNext comments and activity feed.
 - [x] File attachment upload and download.
-- [ ] Time-entry/timesheet integration.
+- [x] Time-entry/timesheet integration.
 - [ ] Notification center.
 
 **Exit criteria:** users can plan dates and dependencies, collaborate on tasks, and record delivery activity without leaving the dashboard for normal workflows.
