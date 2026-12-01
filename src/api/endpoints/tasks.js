@@ -86,8 +86,14 @@ export async function getTask(taskId) {
 }
 
 export async function getTaskMetadata() {
-  const { data } = await client.get("/api/method/frappe.client.get_meta", { params: { doctype: "Task" } });
-  return normalizeTaskMetadata(data.message ?? data);
+  try {
+    const { data } = await client.get("/api/method/frappe.client.get_meta", { params: { doctype: "Task" } });
+    return normalizeTaskMetadata(data.message ?? data);
+  } catch (error) {
+    if (error?.response?.status !== 417) throw error;
+    const { data } = await client.get("/api/method/frappe.desk.form.load.getdoctype", { params: { doctype: "Task" } });
+    return normalizeTaskMetadata(data.docs?.[0] ?? data.message ?? data);
+  }
 }
 
 export async function assignTask(taskId, user) {

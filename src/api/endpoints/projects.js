@@ -87,8 +87,14 @@ export async function getProjectPermissions(projectId) {
 }
 
 export async function getProjectMemberMetadata() {
-  const { data } = await client.get("/api/method/frappe.client.get_meta", { params: { doctype: "Project User" } });
-  return normalizeProjectMemberMetadata(data.message ?? data);
+  try {
+    const { data } = await client.get("/api/method/frappe.client.get_meta", { params: { doctype: "Project User" } });
+    return normalizeProjectMemberMetadata(data.message ?? data);
+  } catch (error) {
+    if (error?.response?.status !== 417) throw error;
+    const { data } = await client.get("/api/method/frappe.desk.form.load.getdoctype", { params: { doctype: "Project User" } });
+    return normalizeProjectMemberMetadata(data.docs?.[0] ?? data.message ?? data);
+  }
 }
 
 export async function getProjectActivity(projectId) {

@@ -22,7 +22,7 @@ const checks = [
   ["Authentication", "/api/method/frappe.auth.get_logged_user", (body) => body.message && body.message !== "Guest"],
   ["Project read access", "/api/resource/Project?fields=%5B%22name%22%5D&limit_page_length=1", (body) => Array.isArray(body.data)],
   ["Task read access", "/api/resource/Task?fields=%5B%22name%22%5D&limit_page_length=1", (body) => Array.isArray(body.data)],
-  ["Task metadata", "/api/method/frappe.client.get_meta?doctype=Task", (body) => Boolean(body.message?.fields)],
+  ["Task metadata", "/api/method/frappe.desk.form.load.getdoctype?doctype=Task", (body) => Boolean(body.docs?.[0]?.fields)],
 ];
 
 let failed = false;
