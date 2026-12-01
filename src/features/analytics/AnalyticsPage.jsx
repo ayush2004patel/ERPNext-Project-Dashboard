@@ -7,7 +7,9 @@ import {
   CalendarRange,
   CheckCircle2,
   ChevronDown,
+  Download,
   FolderKanban,
+  Gauge,
   RotateCcw,
   Sparkles,
   TrendingUp,
@@ -21,6 +23,7 @@ import TasksPerUserChart from "./components/TasksPerUserChart";
 import OverdueTasksList from "./components/OverdueTasksList";
 
 const STATUS_OPTIONS = ["Open", "Working", "Pending Review", "Completed", "Cancelled"];
+const PRIORITY_OPTIONS = ["Urgent", "High", "Medium", "Low"];
 const RANGE_OPTIONS = [
   { value: "all", label: "All time" },
   { value: "30", label: "Last 30 days" },
@@ -60,6 +63,7 @@ function SectionHeader({ eyebrow, title, subtitle }) {
 export default function AnalyticsPage() {
   const [projectFilter, setProjectFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("");
   const [rangeFilter, setRangeFilter] = useState("all");
   const projectsQuery = useProjects({ limit: 200 });
   const tasksQuery = useTasks({ limit: 500 });
@@ -71,6 +75,7 @@ export default function AnalyticsPage() {
     return tasks.filter((task) => {
       if (projectFilter && task.project !== projectFilter) return false;
       if (statusFilter && task.status !== statusFilter) return false;
+      if (priorityFilter && task.priority !== priorityFilter) return false;
       if (cutoff) {
         const dateValue = task.modified || task.creation;
         if (!dateValue) return false;
@@ -79,7 +84,7 @@ export default function AnalyticsPage() {
       }
       return true;
     });
-  }, [tasks, projectFilter, statusFilter, rangeFilter]);
+  }, [tasks, projectFilter, statusFilter, priorityFilter, rangeFilter]);
 
   const filteredProjects = useMemo(
     () => projectFilter ? projects.filter((project) => project.name === projectFilter) : projects,
@@ -97,21 +102,45 @@ export default function AnalyticsPage() {
     return { completed, overdue, working, rate, avgProgress };
   }, [filteredTasks, filteredProjects]);
 
-  const hasFilters = Boolean(projectFilter || statusFilter || rangeFilter !== "all");
+  const projectHealth = useMemo(() => filteredProjects.map((project) => {
+    const projectTasks = filteredTasks.filter((task) => task.project === project.name);
+    const overdue = projectTasks.filter(isOverdue).length;
+    const urgent = projectTasks.filter((task) => task.priority === "Urgent" && !["Completed", "Cancelled"].includes(task.status)).length;
+    const unstarted = projectTasks.filter((task) => task.status === "Open" && Number(task.progress || 0) === 0).length;
+    const score = Math.max(0, 100 - Math.min(45, overdue * 15) - Math.min(25, urgent * 10) - Math.min(20, unstarted * 3));
+    const label = score >= 80 ? "Healthy" : score >= 60 ? "Watch" : "At risk";
+    return { ...project, score, label, overdue, urgent, taskCount: projectTasks.length };
+  }).sort((a, b) => a.score - b.score), [filteredProjects, filteredTasks]);
+
+  const hasFilters = Boolean(projectFilter || statusFilter || priorityFilter || rangeFilter !== "all");
   const anyLoading = projectsQuery.isPending || tasksQuery.isPending;
-  const resetFilters = () => { setProjectFilter(""); setStatusFilter(""); setRangeFilter("all"); };
+  const resetFilters = () => { setProjectFilter(""); setStatusFilter(""); setPriorityFilter(""); setRangeFilter("all"); };
+
+  function exportCsv() {
+    const escape = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const projectNames = new Map(projects.map((project) => [project.name, project.project_name || project.name]));
+    const rows = filteredTasks.map((task) => [task.name, task.subject, projectNames.get(task.project) || task.project, task.status, task.priority, task.progress ?? 0, task.exp_start_date, task.exp_end_date, isOverdue(task) ? "Yes" : "No"]);
+    const csv = [["Task ID", "Subject", "Project", "Status", "Priority", "Progress", "Start date", "Due date", "Overdue"], ...rows].map((row) => row.map(escape).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `erpnext-task-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div className="flex flex-col gap-8 pb-8">
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div><p className="eyebrow">Intelligence</p><h1 className="page-title mt-1">Analytics</h1><p className="mt-1 text-sm text-slate-500">Turn live ERPNext delivery data into clear portfolio decisions.</p></div>
-        <div className="flex items-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-700 ring-1 ring-indigo-100"><BarChart3 size={18} /><div><p className="text-xs font-bold">Live portfolio view</p><p className="text-[10px] text-indigo-500">{filteredTasks.length} tasks in current analysis</p></div></div>
+        <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={exportCsv} disabled={anyLoading || !filteredTasks.length} className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-600 shadow-sm hover:border-indigo-200 hover:text-indigo-600 disabled:opacity-40"><Download size={14} /> Export CSV</button><div className="flex items-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-700 ring-1 ring-indigo-100"><BarChart3 size={18} /><div><p className="text-xs font-bold">Live portfolio view</p><p className="text-[10px] text-indigo-500">{filteredTasks.length} tasks in current analysis</p></div></div></div>
       </header>
 
       <section className="surface-card flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
         <div className="flex items-center gap-2 px-2 text-xs font-bold text-slate-500"><Sparkles size={14} className="text-indigo-500" />Filter insights</div>
         <FilterSelect icon={FolderKanban} label="Project" value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)}><option value="">All projects</option>{projects.map((project) => <option key={project.name} value={project.name}>{project.project_name || project.name}</option>)}</FilterSelect>
         <FilterSelect icon={Activity} label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All statuses</option>{STATUS_OPTIONS.map((status) => <option key={status}>{status}</option>)}</FilterSelect>
+        <FilterSelect icon={AlertTriangle} label="Priority" value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)}><option value="">All priorities</option>{PRIORITY_OPTIONS.map((priority) => <option key={priority}>{priority}</option>)}</FilterSelect>
         <FilterSelect icon={CalendarRange} label="Time range" value={rangeFilter} onChange={(event) => setRangeFilter(event.target.value)}>{RANGE_OPTIONS.map((range) => <option key={range.value} value={range.value}>{range.label}</option>)}</FilterSelect>
         {hasFilters && <button type="button" onClick={resetFilters} className="flex h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-slate-500 hover:bg-slate-50"><RotateCcw size={13} />Reset</button>}
       </section>
@@ -138,6 +167,18 @@ export default function AnalyticsPage() {
       <section><SectionHeader eyebrow="Distribution" title="Work and progress" subtitle="Task status composition and completion by project" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-[0.85fr_1.15fr]"><TasksByStatusChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><ProjectProgressChart projects={filteredProjects} loading={projectsQuery.isPending} isError={projectsQuery.isError} /></div></section>
 
       <section><SectionHeader eyebrow="Team health" title="Ownership and delivery risk" subtitle="Assignment distribution and deadlines requiring attention" /><div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-2"><TasksPerUserChart tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /><OverdueTasksList tasks={filteredTasks} loading={tasksQuery.isPending} isError={tasksQuery.isError} /></div></section>
+
+      <section>
+        <SectionHeader eyebrow="Transparent scoring" title="Project health" subtitle="Score starts at 100, then subtracts up to 45 for overdue work, 25 for urgent open work, and 20 for unstarted work" />
+        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {projectHealth.slice(0, 9).map((project) => <article key={project.name} className="surface-card p-5">
+            <div className="flex items-start justify-between gap-4"><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-800">{project.project_name || project.name}</p><p className="mt-1 text-[10px] text-slate-400">{project.taskCount} tasks · {project.overdue} overdue · {project.urgent} urgent</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${project.score >= 80 ? "bg-emerald-50 text-emerald-700" : project.score >= 60 ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"}`}>{project.label}</span></div>
+            <div className="mt-5 flex items-end gap-3"><Gauge size={18} className="mb-1 text-indigo-500" /><span className="font-display text-3xl font-bold tracking-tight text-slate-950">{project.score}</span><span className="mb-1 text-xs text-slate-400">/ 100</span></div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${project.score >= 80 ? "bg-emerald-500" : project.score >= 60 ? "bg-amber-400" : "bg-rose-500"}`} style={{ width: `${project.score}%` }} /></div>
+          </article>)}
+          {!projectHealth.length && !anyLoading && <div className="surface-card col-span-full p-8 text-center text-xs text-slate-400">No projects match the active filters.</div>}
+        </div>
+      </section>
     </div>
   );
 }

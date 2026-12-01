@@ -66,14 +66,14 @@ This roadmap favors a stable ERPNext integration before expanding the interface.
 
 **Goal:** provide dependable portfolio and team insights.
 
-- [ ] Shared analytics filter bar.
-- [ ] Workload and capacity reporting.
+- [x] Shared analytics filter bar.
+- [x] Workload distribution reporting. Capacity planning remains dependent on ERPNext employee availability data.
 - [ ] Overdue and completion trends.
 - [ ] Planned versus actual time.
-- [ ] Project health scoring with transparent rules.
+- [x] Project health scoring with transparent rules.
 - [ ] Cost and budget reporting where permitted.
 - [ ] Saved report views.
-- [ ] CSV export; PDF export if required.
+- [x] CSV export; PDF export remains optional.
 
 **Exit criteria:** managers can answer portfolio status, deadline risk, workload, and progress questions from verified ERPNext data.
 
