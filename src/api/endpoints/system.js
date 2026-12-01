@@ -44,3 +44,18 @@ export async function getTimeLogSetup(user) {
   ]);
   return { employee: employeeResponse.data?.message ?? null, activityTypes: activityResponse.data?.data ?? [] };
 }
+
+export async function getNotifications(user) {
+  const { data } = await client.get("/api/resource/Notification Log", { params: {
+    fields: JSON.stringify(["name", "subject", "email_content", "document_type", "document_name", "from_user", "read", "creation", "type"]),
+    filters: JSON.stringify([["for_user", "=", user]]),
+    limit_page_length: 50,
+    order_by: "creation desc",
+  } });
+  return data.data ?? [];
+}
+
+export async function markNotificationsRead(names) {
+  await Promise.all(names.map((name) => client.put(`/api/resource/Notification Log/${encodeURIComponent(name)}`, { read: 1 })));
+  return names;
+}
