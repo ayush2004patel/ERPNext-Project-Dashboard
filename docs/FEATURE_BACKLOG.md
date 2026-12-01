@@ -58,7 +58,7 @@ Acceptance criteria:
 | TSK-04 | Search, filters, and saved views | High | In progress |
 | TSK-05 | Table/list view | High | Done |
 | TSK-06 | Calendar and Gantt views | Medium | Done |
-| TSK-07 | Dependencies and subtasks | Medium | Planned |
+| TSK-07 | Dependencies and subtasks | Medium | Done |
 | TSK-08 | Comments, attachments, and time entries | Medium | In progress |
 
 ### TSK-02 — Task create/edit/delete UI
