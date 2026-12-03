@@ -16,10 +16,37 @@ export default defineConfig(({ mode }) => {
   server: {
     port: 3000,
     proxy: {
+      '/login': {
+        target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+        cookieDomainRewrite: '',
+      },
+      '/assets/frappe': {
+        target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/assets/erpnext': {
+        target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/website_script.js': {
+        target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/website_theme.css': {
+        target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
       '/api': {
         target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',
         changeOrigin: true,
         secure: false,
+        cookieDomainRewrite: '',
       },
       '/files': {
         target: configEnv.ERPNext_PROXY_TARGET || 'http://localhost:8000',

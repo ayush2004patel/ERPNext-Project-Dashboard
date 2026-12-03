@@ -64,5 +64,5 @@ test("expired ERPNext sessions show a recovery action", async ({ page }) => {
   await page.goto("/settings");
 
   await expect(page.getByRole("alert")).toContainText("Your ERPNext session has expired");
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", /\/login/);
+  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", /\/login/);
 });

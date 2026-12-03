@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAssignableUsers, getConnectionStatus, getNotifications, getTimeLogSetup, logout, markNotificationsRead } from "@/api";
+import { getAssignableUsers, getConnectionStatus, getNotifications, getTimeLogSetup, logout, markNotificationsRead, reconnectDevelopmentToken } from "@/api";
 
 export const systemKeys = {
   connection: ["system", "connection"],
@@ -32,10 +32,33 @@ export function useLogout(mutationOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: logout,
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.removeQueries({ queryKey: ["projects"] });
       queryClient.removeQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: systemKeys.connection });
+      queryClient.removeQueries({ queryKey: ["system"], exact: false });
+      queryClient.setQueryData(systemKeys.connection, {
+        connected: result?.mode === "development-token",
+        authenticated: false,
+        user: "Guest",
+        latencyMs: null,
+        apiBaseUrl: window.location.origin,
+        authMode: result?.mode === "development-token" ? "Development token disconnected" : "ERPNext session",
+      });
+      if (result?.mode !== "development-token") queryClient.invalidateQueries({ queryKey: systemKeys.connection });
+    },
+    ...mutationOptions,
+  });
+}
+
+export function useReconnectDevelopmentToken(mutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: reconnectDevelopmentToken,
+    onSuccess: (connection) => {
+      queryClient.setQueryData(systemKeys.connection, connection);
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["system"], exact: false });
     },
     ...mutationOptions,
   });

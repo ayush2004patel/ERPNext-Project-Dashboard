@@ -18,11 +18,17 @@ export default function UserMenu() {
   const authenticated = connection.data?.authenticated;
 
   function signOut() {
+    const developmentToken = connection.data?.authMode === "Development API token";
     logout.mutate(undefined, {
       onSuccess: () => {
         setOpen(false);
         navigate("/settings");
-        toast.info("Signed out", "Your ERPNext session has ended.");
+        toast.info(
+          developmentToken ? "Development token disconnected" : "Signed out",
+          developmentToken
+            ? "API-token access is disabled for this browser tab. Open a new tab to reconnect during development."
+            : "Your ERPNext session has ended."
+        );
       },
       onError: (error) => toast.error("Sign out failed", error?.message ?? "ERPNext could not end this session."),
     });
@@ -41,7 +47,7 @@ export default function UserMenu() {
         <Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"><Settings size={15} /> Connection settings</Link>
         <div className="my-1 border-t border-slate-100" />
         <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs text-slate-400"><ShieldCheck size={15} /><span>{connection.data?.authMode || "ERPNext session"}</span></div>
-        {authenticated ? <button type="button" onClick={signOut} disabled={logout.isPending} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">{logout.isPending ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />} Sign out of ERPNext</button> : <Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"><UserRound size={15} /> Review sign-in setup</Link>}
+        {authenticated ? <button type="button" onClick={signOut} disabled={logout.isPending} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">{logout.isPending ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />} {connection.data?.authMode === "Development API token" ? "Disconnect development token" : "Sign out of ERPNext"}</button> : <Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"><UserRound size={15} /> Review sign-in setup</Link>}
       </nav>
     </section></>}
   </div>;

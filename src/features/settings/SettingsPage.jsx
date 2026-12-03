@@ -5,6 +5,9 @@ import {
   AlertTriangle,
   CheckCircle2,
   KeyRound,
+  Link2,
+  Loader2,
+  LogIn,
   RefreshCw,
   Rows3,
   Server,
@@ -12,7 +15,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useConnectionStatus } from "@/hooks/useSystem";
+import { useConnectionStatus, useReconnectDevelopmentToken } from "@/hooks/useSystem";
 import { useToast } from "@/hooks/useToast";
 import { getPreferences, savePreferences } from "@/lib/preferences";
 import { clearApiDiagnostics, getApiDiagnostics, subscribeApiDiagnostics } from "@/lib/apiDiagnostics";
@@ -39,10 +42,13 @@ export default function SettingsPage() {
   const { data, isPending, isError, error, refetch, isFetching } =
     useConnectionStatus();
   const toast = useToast();
+  const reconnectToken = useReconnectDevelopmentToken();
   const [preferences, setPreferences] = useState(getPreferences);
   const diagnostics = useSyncExternalStore(subscribeApiDiagnostics, getApiDiagnostics, getApiDiagnostics);
 
   const healthy = data?.connected && data?.authenticated;
+  const developmentTokenDisconnected = data?.authMode === "Development token disconnected";
+  const signInUrl = `/login?redirect-to=${encodeURIComponent("/settings")}`;
 
   async function testConnection() {
     const result = await refetch();
@@ -60,6 +66,13 @@ export default function SettingsPage() {
     setPreferences(next);
     savePreferences(next);
     toast.success("Preference saved", "The display change applies immediately on this browser.");
+  }
+
+  function reconnect() {
+    reconnectToken.mutate(undefined, {
+      onSuccess: (connection) => toast.success("Development token reconnected", `Authenticated as ${connection.user}.`),
+      onError: (reconnectError) => toast.error("Reconnection failed", reconnectError?.message ?? "Check the API key, secret, and proxy target."),
+    });
   }
 
   return (
@@ -118,6 +131,23 @@ export default function SettingsPage() {
             Test connection
           </button>
         </div>
+
+        {!healthy && (
+          <div className="mx-6 mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm"><Link2 size={17} /></span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-slate-800">Connect to ERPNext</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">Reconnect the configured development user, or sign in with another user’s normal ERPNext email and password.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {developmentTokenDisconnected && <button type="button" onClick={reconnect} disabled={reconnectToken.isPending} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{reconnectToken.isPending ? <Loader2 size={13} className="animate-spin" /> : <KeyRound size={13} />} Reconnect development token</button>}
+                  <a href={signInUrl} className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-xs font-bold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50"><LogIn size={13} /> Sign in with another ERPNext account</a>
+                </div>
+                {developmentTokenDisconnected && <p className="mt-2 text-[10px] text-slate-400">Development reconnect uses the API key currently stored in your local <code>.env</code>.</p>}
+              </div>
+            </div>
+          </div>
+        )}
 
         {isError ? (
           <div className="m-6 rounded-xl border border-rose-100 bg-rose-50 p-4">

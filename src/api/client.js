@@ -2,6 +2,24 @@ import axios from "axios";
 import { recordApiRequest } from "@/lib/apiDiagnostics";
 
 const requestId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+const DEV_TOKEN_DISABLED_KEY = "erp-smart-pm.dev-token-disabled";
+
+export function hasDevelopmentToken() {
+  return Boolean(import.meta.env.DEV && import.meta.env.VITE_API_KEY && import.meta.env.VITE_API_SECRET);
+}
+
+export function isDevelopmentTokenEnabled() {
+  if (!hasDevelopmentToken()) return false;
+  return typeof sessionStorage === "undefined" || sessionStorage.getItem(DEV_TOKEN_DISABLED_KEY) !== "true";
+}
+
+export function disableDevelopmentToken() {
+  if (typeof sessionStorage !== "undefined") sessionStorage.setItem(DEV_TOKEN_DISABLED_KEY, "true");
+}
+
+export function enableDevelopmentToken() {
+  if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(DEV_TOKEN_DISABLED_KEY);
+}
 
 export function normalizeApiError(error) {
   if (!error.response) return { message: error.code === "ECONNABORTED" ? "ERPNext request timed out — please try again." : "Network error — please check your connection.", status: null, category: error.code === "ECONNABORTED" ? "timeout" : "network", original: error };
@@ -39,7 +57,7 @@ client.interceptors.request.use(
 
     // Browser-exposed API tokens are permitted only for local development.
     // Production should authenticate with a same-origin ERPNext session or gateway.
-    if (import.meta.env.DEV && apiKey && apiSecret) {
+    if (import.meta.env.DEV && apiKey && apiSecret && isDevelopmentTokenEnabled()) {
       config.headers["Authorization"] = `token ${apiKey}:${apiSecret}`;
     }
 

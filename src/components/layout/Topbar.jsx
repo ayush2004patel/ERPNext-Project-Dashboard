@@ -32,7 +32,7 @@ function useBreadcrumbs() {
 export default function Topbar({ onSidebarToggle }) {
   const breadcrumbs = useBreadcrumbs();
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/90 px-3 backdrop-blur-xl sm:h-20 sm:px-6 lg:px-8">
+    <header className="relative z-[80] flex h-16 shrink-0 items-center justify-between gap-3 overflow-visible border-b border-slate-200/70 bg-white/90 px-3 backdrop-blur-xl sm:h-20 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button type="button" onClick={onSidebarToggle} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Open navigation">
           <Menu size={19} />

@@ -1,4 +1,4 @@
-import client from "../client";
+import client, { disableDevelopmentToken, enableDevelopmentToken, hasDevelopmentToken, isDevelopmentTokenEnabled } from "../client";
 
 export async function getConnectionStatus() {
   const startedAt = performance.now();
@@ -12,9 +12,7 @@ export async function getConnectionStatus() {
     latencyMs: Math.round(performance.now() - startedAt),
     apiBaseUrl: client.defaults.baseURL || window.location.origin,
     authMode:
-      import.meta.env.DEV &&
-      import.meta.env.VITE_API_KEY &&
-      import.meta.env.VITE_API_SECRET
+      hasDevelopmentToken() && isDevelopmentTokenEnabled()
         ? "Development API token"
         : "ERPNext session",
   };
@@ -33,8 +31,23 @@ export async function getAssignableUsers() {
 }
 
 export async function logout() {
+  if (hasDevelopmentToken() && isDevelopmentTokenEnabled()) {
+    disableDevelopmentToken();
+    return { mode: "development-token", message: "Development token disabled for this tab" };
+  }
   const { data } = await client.post("/api/method/logout");
-  return data.message ?? data;
+  return { mode: "session", message: data.message ?? data };
+}
+
+export async function reconnectDevelopmentToken() {
+  if (!hasDevelopmentToken()) throw new Error("No development API token is configured.");
+  enableDevelopmentToken();
+  try {
+    return await getConnectionStatus();
+  } catch (error) {
+    disableDevelopmentToken();
+    throw error;
+  }
 }
 
 export async function getTimeLogSetup(user) {
