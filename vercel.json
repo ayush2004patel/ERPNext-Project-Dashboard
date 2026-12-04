@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "https://test.pmppl.com/login"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://test.pmppl.com/api/:path*"
+    },
+    {
+      "source": "/files/:path*",
+      "destination": "https://test.pmppl.com/files/:path*"
+    },
+    {
+      "source": "/private/files/:path*",
+      "destination": "https://test.pmppl.com/private/files/:path*"
+    },
+    {
+      "source": "/assets/frappe/:path*",
+      "destination": "https://test.pmppl.com/assets/frappe/:path*"
+    },
+    {
+      "source": "/assets/erpnext/:path*",
+      "destination": "https://test.pmppl.com/assets/erpnext/:path*"
+    },
+    {
+      "source": "/website_script.js",
+      "destination": "https://test.pmppl.com/website_script.js"
+    },
+    {
+      "source": "/website_theme.css",
+      "destination": "https://test.pmppl.com/website_theme.css"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
