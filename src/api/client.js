@@ -21,16 +21,58 @@ export function enableDevelopmentToken() {
   if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(DEV_TOKEN_DISABLED_KEY);
 }
 
+const HTML_ENTITIES = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&nbsp;": " ",
+};
+
+function cleanServerMessage(value) {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (entity) => HTML_ENTITIES[entity] ?? entity)
+    .replace(/^(?:[\w.]+\.)?(?:[A-Za-z]+(?:Error|Exception)):\s*/i, "")
+    .replace(/^Error:\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseFrappeMessages(value) {
+  if (!value) return [];
+  let parsed = value;
+  if (typeof value === "string") {
+    try { parsed = JSON.parse(value); }
+    catch { return [cleanServerMessage(value)].filter(Boolean); }
+  }
+  if (!Array.isArray(parsed)) parsed = [parsed];
+  return parsed.flatMap((entry) => {
+    if (typeof entry === "string") return parseFrappeMessages(entry);
+    const message = entry?.message || entry?.description;
+    return message ? [cleanServerMessage(message)].filter(Boolean) : [];
+  });
+}
+
+function getServerMessage(data) {
+  const frappeMessages = parseFrappeMessages(data?._server_messages);
+  if (frappeMessages.length) return frappeMessages.join(" ");
+  return cleanServerMessage(data?.message || data?.exception || "");
+}
+
 export function normalizeApiError(error) {
   if (!error.response) return { message: error.code === "ECONNABORTED" ? "ERPNext request timed out — please try again." : "Network error — please check your connection.", status: null, category: error.code === "ECONNABORTED" ? "timeout" : "network", original: error };
   const { status, data } = error.response;
-  const serverMessage = data?.message || data?.exception || data?.exc_type || "An unexpected error occurred.";
+  const exceptionType = data?.exc_type || "";
+  const serverMessage = getServerMessage(data) || "An unexpected error occurred.";
   const normalised = { message: serverMessage, status, category: "server", exc_type: data?.exc_type || null, original: error };
-  if (status === 401) Object.assign(normalised, { message: "Your ERPNext session has expired or is not authenticated.", category: "authentication" });
-  else if (status === 403) Object.assign(normalised, { message: "ERPNext denied permission for this action.", category: "permission" });
+  if (status === 401 || /AuthenticationError/i.test(exceptionType)) Object.assign(normalised, { message: "Your ERPNext session has expired or is not authenticated.", category: "authentication" });
+  else if (status === 403 || /PermissionError|NotPermitted/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage === "An unexpected error occurred." ? "ERPNext denied permission for this action." : serverMessage, category: "permission" });
   else if (status === 404) Object.assign(normalised, { message: "The requested ERPNext resource was not found.", category: "not_found" });
-  else if (status === 409) Object.assign(normalised, { message: serverMessage || "A conflicting ERPNext record already exists.", category: "conflict" });
-  else if (status === 417 || status === 422) Object.assign(normalised, { message: serverMessage || "ERPNext rejected the submitted values.", category: "validation" });
+  else if (status === 409 || /DuplicateEntryError/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage, category: "conflict" });
+  else if (status === 417 || status === 422 || /ValidationError|MandatoryError|LinkValidationError/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage, category: "validation" });
   if (status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("erpnext:session-expired"));
   return normalised;
 }
