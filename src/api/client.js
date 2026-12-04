@@ -57,6 +57,7 @@ function parseFrappeMessages(value) {
 }
 
 function getServerMessage(data) {
+  if (typeof data === "string") return cleanServerMessage(data);
   const frappeMessages = parseFrappeMessages(data?._server_messages);
   if (frappeMessages.length) return frappeMessages.join(" ");
   return cleanServerMessage(data?.message || data?.exception || "");
@@ -71,8 +72,10 @@ export function normalizeApiError(error) {
   if (status === 401 || /AuthenticationError/i.test(exceptionType)) Object.assign(normalised, { message: "Your ERPNext session has expired or is not authenticated.", category: "authentication" });
   else if (status === 403 || /PermissionError|NotPermitted/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage === "An unexpected error occurred." ? "ERPNext denied permission for this action." : serverMessage, category: "permission" });
   else if (status === 404) Object.assign(normalised, { message: "The requested ERPNext resource was not found.", category: "not_found" });
+  else if (status === 429) Object.assign(normalised, { message: "ERPNext is receiving too many requests. Please wait a moment and try again.", category: "rate_limit" });
   else if (status === 409 || /DuplicateEntryError/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage, category: "conflict" });
-  else if (status === 417 || status === 422 || /ValidationError|MandatoryError|LinkValidationError/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage, category: "validation" });
+  else if (status === 400 || status === 417 || status === 422 || /ValidationError|MandatoryError|LinkValidationError/i.test(exceptionType)) Object.assign(normalised, { message: serverMessage, category: "validation" });
+  else if (status >= 500 && !getServerMessage(data)) Object.assign(normalised, { message: "ERPNext is temporarily unavailable. Please try again.", category: "server" });
   if (status === 401 && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("erpnext:session-expired"));
   return normalised;
 }

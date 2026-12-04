@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   FolderKanban,
-  AlertTriangle,
   RefreshCw,
   Plus,
   Loader2,
@@ -35,6 +34,7 @@ import TaskTimeline from "./components/TaskTimeline";
 import ProjectTeam from "./components/ProjectTeam";
 import ProjectActivity from "./components/ProjectActivity";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
+import ErrorState from "@/components/feedback/ErrorState";
 
 function DeleteTaskModal({ task, isPending, error, onCancel, onConfirm }) {
   const dialogRef = useDialogFocus(Boolean(task), onCancel);
@@ -162,6 +162,10 @@ export default function ProjectBoardPage() {
   const {
     data:      project,
     isPending: projectLoading,
+    isError: projectError,
+    error: projectErrorObj,
+    refetch: refetchProject,
+    isFetching: projectFetching,
   } = useProject(projectId);
 
   const {
@@ -170,6 +174,7 @@ export default function ProjectBoardPage() {
     isError:   tasksError,
     error:     tasksErrorObj,
     refetch,
+    isFetching: tasksFetching,
   } = useTasks(
     { projectId, limit: 500 },
     { enabled: Boolean(projectId) }
@@ -378,22 +383,9 @@ export default function ProjectBoardPage() {
       </div>}
 
       {/* ── Error state ── */}
+      {projectError && <ErrorState error={projectErrorObj} title="Project details could not be loaded" onRetry={() => refetchProject()} retrying={projectFetching} />}
       {tasksError && (
-        <div className={cn(
-          "flex items-center gap-3 rounded-xl border border-rose-100 bg-rose-50",
-          "px-4 py-3 text-sm text-rose-700"
-        )}>
-          <AlertTriangle size={15} className="shrink-0 text-rose-400" />
-          <span>
-            {tasksErrorObj?.message ?? "Failed to load tasks."}
-          </span>
-          <button
-            onClick={() => refetch()}
-            className="ml-auto text-xs font-semibold text-rose-600 hover:text-rose-800"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorState error={tasksErrorObj} title="Project tasks could not be loaded" onRetry={() => refetch()} retrying={tasksFetching} />
       )}
 
       {/* ── Board / table ── */}

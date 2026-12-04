@@ -26,6 +26,7 @@ import TasksByStatusChart from "@/features/dashboard/components/TasksByStatusCha
 import ProjectProgressChart from "@/features/dashboard/components/ProjectProgressChart";
 import TasksPerUserChart from "./components/TasksPerUserChart";
 import OverdueTasksList from "./components/OverdueTasksList";
+import ErrorState from "@/components/feedback/ErrorState";
 
 const STATUS_OPTIONS = ["Open", "Working", "Pending Review", "Completed", "Cancelled"];
 const PRIORITY_OPTIONS = ["Urgent", "High", "Medium", "Low"];
@@ -209,6 +210,8 @@ export default function AnalyticsPage() {
         <div><p className="eyebrow">Intelligence</p><h1 className="page-title mt-1">Analytics</h1><p className="mt-1 text-sm text-slate-500">Turn live ERPNext delivery data into clear portfolio decisions.</p></div>
         <div className="flex flex-wrap items-center gap-2"><button type="button" onClick={exportCsv} disabled={anyLoading || !filteredTasks.length} className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-600 shadow-sm hover:border-indigo-200 hover:text-indigo-600 disabled:opacity-40"><Download size={14} /> Export CSV</button><div className="flex items-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-700 ring-1 ring-indigo-100"><BarChart3 size={18} /><div><p className="text-xs font-bold">Live portfolio view</p><p className="text-[10px] text-indigo-500">{filteredTasks.length} tasks in current analysis</p></div></div></div>
       </header>
+
+      {(projectsQuery.isError || tasksQuery.isError) && <ErrorState error={projectsQuery.error || tasksQuery.error} title="Analytics data could not be loaded" onRetry={() => { projectsQuery.refetch(); tasksQuery.refetch(); }} retrying={projectsQuery.isFetching || tasksQuery.isFetching} />}
 
       <section className="surface-card flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
         <div className="flex items-center gap-2 px-2 text-xs font-bold text-slate-500"><Sparkles size={14} className="text-indigo-500" />Filter insights</div>

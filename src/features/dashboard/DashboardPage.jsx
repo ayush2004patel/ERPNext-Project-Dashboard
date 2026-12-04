@@ -15,6 +15,7 @@ import { useTasks } from "@/hooks/useTasks";
 import StatCard from "./components/StatCard";
 import TasksByStatusChart from "./components/TasksByStatusChart";
 import ProjectProgressChart from "./components/ProjectProgressChart";
+import ErrorState from "@/components/feedback/ErrorState";
 
 const today = startOfDay(new Date());
 
@@ -85,9 +86,7 @@ export default function DashboardPage() {
       </section>
 
       {(projectsQuery.isError || tasksQuery.isError) && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          <AlertTriangle size={16} /> Some ERPNext data could not be loaded. Check connection settings.
-        </div>
+        <ErrorState error={projectsQuery.error || tasksQuery.error} title="Dashboard data could not be loaded" onRetry={() => { projectsQuery.refetch(); tasksQuery.refetch(); }} retrying={projectsQuery.isFetching || tasksQuery.isFetching} />
       )}
 
       <section>

@@ -29,6 +29,16 @@ describe("ERPNext API error normalization", () => {
     expect(error.message).toBe("Project owner is required & must be active.");
   });
 
+  it("classifies rate limits and hides empty gateway responses", () => {
+    expect(normalizeApiError({ response: { status: 429, data: {} } }).category).toBe("rate_limit");
+    expect(normalizeApiError({ response: { status: 502, data: {} } }).message).toBe("ERPNext is temporarily unavailable. Please try again.");
+  });
+
+  it("cleans plain-text proxy responses", () => {
+    const error = normalizeApiError({ response: { status: 500, data: "<h1>Upstream service failed</h1>" } });
+    expect(error.message).toBe("Upstream service failed");
+  });
+
   it("distinguishes timeout and network failures", () => {
     expect(normalizeApiError({ code: "ECONNABORTED" }).category).toBe("timeout");
     expect(normalizeApiError({}).category).toBe("network");

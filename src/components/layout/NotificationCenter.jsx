@@ -6,6 +6,7 @@ import { useTasks } from "@/hooks/useTasks";
 import { getTaskAssignees } from "@/lib/assignments";
 import { cn } from "@/lib/utils";
 import { useConnectionStatus, useMarkNotificationsRead, useNotifications } from "@/hooks/useSystem";
+import { useToast } from "@/hooks/useToast";
 
 function buildAlerts(tasks) {
   const alerts = [];
@@ -34,6 +35,7 @@ export default function NotificationCenter() {
   const tasksQuery = useTasks({ limit: 500 }, { enabled: Boolean(connection.data?.authenticated) });
   const notificationsQuery = useNotifications(connection.data?.user);
   const markRead = useMarkNotificationsRead(connection.data?.user);
+  const toast = useToast();
   const alerts = useMemo(() => buildAlerts(tasksQuery.data?.data ?? []).filter((alert) => !dismissed.includes(alert.id)), [dismissed, tasksQuery.data]);
   const notifications = notificationsQuery.data ?? [];
   const unread = notifications.filter((item) => !Number(item.read));
@@ -45,7 +47,7 @@ export default function NotificationCenter() {
   }
 
   function openNotification(item) {
-    if (!Number(item.read)) markRead.mutate([item.name]);
+    if (!Number(item.read)) markRead.mutate([item.name], { onError: (error) => toast.error("Notification could not be updated", error?.message ?? "ERPNext could not mark this notification as read.") });
     setOpen(false);
     if (item.document_type === "Project" && item.document_name) navigate(`/projects/${encodeURIComponent(item.document_name)}`);
     else if (item.document_type === "Task") navigate("/my-tasks");

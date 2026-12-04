@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/useToast";
 import ProjectCard      from "./components/ProjectCard";
 import ProjectFormModal from "./components/ProjectFormModal";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
+import ErrorState from "@/components/feedback/ErrorState";
 
 // ─── Status options ────────────────────────────────────────────────────────────
 const STATUS_OPTIONS = [
@@ -245,6 +246,8 @@ export default function ProjectsPage() {
     isPending: loading,
     isError,
     error,
+    refetch,
+    isFetching,
   } = useProjects({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, status: statusFilter, search: deferredSearch });
   const portfolioQuery = useProjects({ limit: 500 });
 
@@ -328,7 +331,7 @@ export default function ProjectsPage() {
         </button>
       </div>
 
-      {!loading && !isError && (
+      {!loading && !isError && !portfolioQuery.isError && (
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <PortfolioMetric icon={FolderOpen} label="Active" value={portfolio.open} helper="open projects" color="bg-indigo-50 text-indigo-600" />
           <PortfolioMetric icon={FolderCheck} label="Completed" value={portfolio.completed} helper="delivered" color="bg-emerald-50 text-emerald-600" />
@@ -338,11 +341,8 @@ export default function ProjectsPage() {
       )}
 
       {/* ── Error banner ── */}
-      {isError && (
-        <div className="flex items-center gap-3 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          <AlertTriangle size={15} className="shrink-0 text-rose-400" />
-          {error?.message ?? "Failed to load projects."}
-        </div>
+      {(isError || portfolioQuery.isError) && (
+        <ErrorState error={error || portfolioQuery.error} title="Projects could not be loaded" onRetry={() => { refetch(); portfolioQuery.refetch(); }} retrying={isFetching || portfolioQuery.isFetching} />
       )}
 
       {/* ── Filters bar ── */}
